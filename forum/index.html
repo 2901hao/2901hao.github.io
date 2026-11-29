@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="f.doc">2901班 论坛</title>
 <script src="../shared/apibase.js?v=20261111a"></script>
-<script src="../shared/i18n.js?v=20261124a"></script>
+<script src="../shared/i18n.js?v=20261129a"></script>
 <script src="../shared/theme.js?v=20261124a"></script>
 <script src="../shared/skin.js?v=20261124a"></script>
 <link rel="stylesheet" href="../shared/site.css?v=20261124a">
@@ -133,6 +133,21 @@
   .stat b { font-size: 19px; color: var(--color-ink); }
   a.stat:hover b { color: var(--color-sky); }
   .who:focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; border-radius: 6px; }
+  /* 长用户名：名字可以在任意位置换行，不能把旁边的内容挤没，也不能被按钮挤成一列一个字 */
+  .who { max-width: 100%; min-width: 0; }
+  .who .wn { min-width: 0; overflow-wrap: anywhere; }
+  .item strong { min-width: 0; overflow-wrap: anywhere; }
+  .ptop { flex-wrap: wrap; }
+  .pinfo { flex: 1 1 150px; }
+  .pinfo h2 { overflow-wrap: anywhere; line-height: 1.35; }
+  .pact { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  .chatbar { flex-wrap: wrap; }
+  .chatbar > .who { flex: 1 1 140px; }
+  @media (max-width: 560px) {
+    .pinfo h2 { font-size: 20px; }
+    .pact { flex: 1 1 100%; }
+    .pact > .btn { flex: 1 1 0; min-width: max-content; text-align: center; justify-content: center; }
+  }
 
   /* 话题 / 标签 / 置顶 / 筛选栏 */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -270,7 +285,7 @@
     var d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
   function who(name, av, size) {   // 点头像 / 名字进入对方主页（外面可能套着链接，所以用 span + 点击事件）
-    var el = h('span', { class: 'who', style: 'display:inline-flex;align-items:center;gap:6px' }, [Auth.avatar(name, av, size || 22), name]);
+    var el = h('span', { class: 'who', style: 'display:inline-flex;align-items:center;gap:6px' }, [Auth.avatar(name, av, size || 22), h('span', { class: 'wn', text: name })]);
     if (name) {
       el.setAttribute('role', 'link'); el.tabIndex = 0; el.title = t('pf.view', { u: name }); el.style.cursor = 'pointer';
       var go = function (e) { e.preventDefault(); e.stopPropagation(); location.hash = '#/u/' + encodeURIComponent(name); };
@@ -383,12 +398,14 @@
     ['posts', 'topics', 'surveys'].forEach(function (k) { side.appendChild(item(k)); });
     side.appendChild(h('div', { class: 'grp', text: t('nav.g.mine') }));
     ['marks', 'dm', 'drive', 'me'].forEach(function (k) { side.appendChild(item(k)); });
+    side.appendChild(h('a', { class: 'navi', href: '../app/' }, [icon('posts'), h('span', { class: 'lb', text: t('h.r7.t') })]));
     if (Auth.isAdmin()) { side.appendChild(h('div', { class: 'grp', text: t('nav.g.admin') })); ['reports', 'logins', 'admin'].forEach(function (k) { side.appendChild(item(k)); }); }
     // 手机：底部 4 个常用 + 更多
     ['posts', 'dm', 'drive', 'me'].forEach(function (k) { bbar.appendChild(item(k, true)); });
     var rest = ['surveys', 'topics', 'marks'].concat(Auth.isAdmin() ? ['reports', 'logins', 'admin'] : []);
     var moreOn = rest.indexOf(act) >= 0;
     var sheet = h('div', { class: 'moresheet', id: 'moresheet', hidden: 'hidden' }, rest.map(function (k) { return item(k); }));
+    sheet.appendChild(h('a', { class: 'navi', href: '../app/' }, [icon('posts'), h('span', { class: 'lb', text: t('h.r7.t') })]));
     var more = h('button', { class: 'navi' + (moreOn ? ' on' : ''), type: 'button' }, [icon('more'), h('span', { class: 'lb', text: t('nav.more') })]);
     more.onclick = function (e) { e.stopPropagation(); sheet.hidden = !sheet.hidden; };
     sheet.addEventListener('click', function () { sheet.hidden = true; });
@@ -2242,7 +2259,7 @@
     var back = h('div', { class: 'head' }, [h('a', { class: 'pill', href: '#/dm', text: t('dm.title') })]);
     var msgsEl = h('div', { class: 'chat' });
     var older = h('button', { class: 'btn more', type: 'button', text: t('dm.older'), style: 'display:none;margin:0 auto 8px' });
-    var bar = h('div', { class: 'glass profile', style: 'display:flex;align-items:center;gap:10px;margin-bottom:8px' });
+    var bar = h('div', { class: 'glass profile chatbar', style: 'display:flex;align-items:center;gap:10px;margin-bottom:8px' });
     var foot = h('div', { class: 'chatfoot' });
     show([back, bar, dmNote(), older, msgsEl, foot, h('div', { class: 'formmsg', id: 'dmerr' })]);
     var me = Auth.user(), lastId = 0, firstId = 0, peerRead = 0, iBlocked = false, picking = false, picked = {}, timer = null, drawn = {};
