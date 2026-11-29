@@ -1,0 +1,13 @@
+{
+  "name": "2901班",
+  "short_name": "2901班",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#F2F0EA",
+  "theme_color": "#024FA2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

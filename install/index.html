@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>安装 2901班 App</title>
+<link rel="icon" href="../app/icons/icon-192.png">
+<script src="../shared/theme.js?v=20261124a"></script>
+<link rel="stylesheet" href="../app/app.css?v=20261129a">
+<style>
+  body { overflow: auto; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 48px; }
+  .top { display: flex; gap: 14px; align-items: center; margin: 18px 0; }
+  .top img { border-radius: 16px; }
+  h1 { margin: 0; font-size: 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  ol { padding-left: 22px; margin: 10px 0 14px; }
+  li { margin-bottom: 4px; }
+  .btn { display: inline-block; }
+  section.first { border-color: var(--blue); }
+  #wechat { background: #FFF1CC; color: #6B4A00; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="../">‹ 返回首页</a>
+  <div class="top"><img src="../app/icons/icon-192.png" alt="" width="64" height="64"><div><h1>2901班 App</h1><div class="soft">聊天 · 动态 · 论坛，账号和网站通用</div></div></div>
+  <div id="wechat" hidden>现在是在微信 / QQ 里打开的，没法下载安装。请点右上角“⋯”，选择“在浏览器打开”。</div>
+
+  <section id="ios">
+    <h2>iPhone / iPad</h2>
+    <ol>
+      <li>必须用 <b>Safari</b> 打开本页，点下面的按钮，在弹窗里选“允许”。</li>
+      <li>打开“设置”，点顶部的“已下载描述文件”（没有的话进“通用 → VPN与设备管理”）。</li>
+      <li>点右上角“安装”，按提示输入锁屏密码。</li>
+      <li>回到主屏幕，就能看到“2901班”图标。</li>
+    </ol>
+    <a class="btn primary" href="2901.mobileconfig">下载 iOS 描述文件</a>
+    <p class="soft">描述文件没有数字签名，系统会显示“未签名”。它只添加一个全屏打开网页版的图标，不改任何设置；删除方法：设置 → 通用 → VPN与设备管理 → 2901班 App → 移除描述。<br>
+      iOS 的这种网页图标收不到系统推送，新消息会在打开 App 时显示红点。<br>
+      不想装描述文件也可以：Safari 打开 <a href="../app/">网页版</a> → 分享 → 添加到主屏幕。</p>
+  </section>
+
+  <section id="android">
+    <h2>安卓手机</h2>
+    <ol>
+      <li>点下面的按钮下载 APK。</li>
+      <li>打开下载的文件；如果系统提示，允许这个浏览器“安装未知应用”。</li>
+      <li>第一次打开后允许“通知”权限。想在后台及时收到消息，请在 App 的“我”页面按提示关闭电池优化。</li>
+    </ol>
+    <a class="btn primary" href="../download/2901.apk" download>下载安卓 APK</a>
+    <p class="soft">支持 Android 7.0 及以上。包名 com.ssy2901.hao。<span id="ver"></span></p>
+  </section>
+
+  <section>
+    <h2>电脑或其它设备</h2>
+    <p>直接用浏览器打开 <a href="../app/"><b>网页版</b></a>。</p>
+  </section>
+</main>
+<script>
+  var ua = navigator.userAgent;
+  if (/MicroMessenger|QQ\//i.test(ua)) document.getElementById('wechat').hidden = false;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var first = document.getElementById(isIOS ? 'ios' : 'android');
+  if (isIOS || /Android/.test(ua)) { first.classList.add('first'); if (!isIOS) first.parentNode.insertBefore(first, document.getElementById('ios')); }
+  fetch('../download/version.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (v) {
+    document.getElementById('ver').textContent = ' 当前版本 ' + v.versionName + '，SHA-256：' + v.sha256.slice(0, 16) + '…';
+  }).catch(function () {});
+</script>
+</body>
+</html>
