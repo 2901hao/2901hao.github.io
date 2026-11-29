@@ -177,3 +177,52 @@
 - GitHub Contents API 对单仓库的并发写入会串行化，同时有很多人上传时可能出现 `drive_busy`，重试即可。
 - 令牌（`GH_TOKEN`）到期后网盘会报“存储服务出错”，需要重新生成并替换。
 - 密码是可还原的加密而不是哈希，这是为了让管理员能帮忘记密码的同学找回；要更高安全性应改成哈希并去掉查看密码功能。
+
+## 14. 群聊、动态、通知（`/api/social/`）
+
+代码：后端仓库 `functions/api/social/[action].js`，公共部分在 `functions/_lib/social.js`。同一个 D1、同一套登录令牌，第一次请求时自动建表，不需要手动执行 SQL。私信、关注、拉黑、网盘上传仍用论坛接口。
+
+浏览器直接打开 `GET /api/social/ping` 返回 `social: 1` 说明已部署。没部署时，网页版和安卓 App 会提示“后端还没有更新”，私信和论坛照常可用。
+
+### 表
+
+| 表 | 内容 |
+|---|---|
+| `g_groups` / `g_members` / `g_msgs` | 群、成员（`from_id` 入群位置、`read_id` 已读位置、`muted` 免打扰）、消息（`kind` = `text` / `sys`） |
+| `moments` | 动态；`vis` = `public` / `friends`（互相关注）/ `self`；`repost_of` 指向原文 |
+| `moment_likes` / `moment_comments` / `moment_tags` / `moment_mentions` | 赞、评论、`#话题#`、`@` |
+| `notif_seen` | 通知看到哪个时间 |
+
+### 接口
+
+- 群聊：`group_create`、`group_list`、`group_info`、`group_messages`、`group_send`、`group_recall`、`group_invite`、`group_leave`、`group_kick`、`group_update`、`group_mute`、`group_dissolve`。
+- 动态：`moment_create`、`moment_list`（`feed` = `all` / `following` / `user`，或按 `tag`、`q`）、`moment_get`、`moment_delete`、`moment_like`、`moment_comment`、`moment_comment_delete`、`hot`。
+- 通知和同步：`notif_list`、`notif_read`、`unread`、`sync`。通知从现有数据实时计算，发帖、点赞时不额外写表。`sync` 返回 `since` 之后的新私信、群消息和通知，不标记已读，供安卓 App 后台轮询。
+
+### 权限
+
+- 群聊只有成员能读（管理员也不能）；新成员看不到入群前的消息。
+- 好友可见和仅自己的动态，管理员也看不到；任意一方拉黑后互相看不到。
+- 群消息和动态里的图片按同样的规则控制下载。
+
+### 上限
+
+| 项目 | 限制 |
+|---|---|
+| 群 | 名称 30 字、公告 200 字、200 人，每人最多创建 20 个 |
+| 群消息 | 500 字，间隔 0.8 秒，每天 1000 条，每条 1 张图，撤回 2 分钟 |
+| 动态 | 1000 字，间隔 10 秒，每天 50 条，9 张图，5 个话题，@ 10 人 |
+| 评论 | 300 字，间隔 3 秒，每条动态 200 条 |
+
+## 15. 网页版 App、iOS 和安卓
+
+- `app/`：网页版 App（聊天、通讯录、动态、通知、我），账号和网站通用。
+- `install/`：安装说明页；`install/2901.mobileconfig` 是 iOS 网页图标描述文件（未签名，全屏打开 `app/`，iOS 上没有系统推送）。
+- `android/`：安卓 App 源码（Java，包名 `com.ssy2901.hao`，Android 7.0+）。
+  - 构建：`KEYSTORE=… KS_PASS=… ./android/build.sh`，生成 `download/2901.apk` 和 `download/version.json`。发新版前先改 `AndroidManifest.xml` 里的 `versionCode` / `versionName`。
+  - **签名密钥库不要提交到仓库**。换了密钥库，用户必须卸载重装才能更新。
+  - 测试：`./android/test.sh`（线路选择、提醒整理）；后面加本地模拟后端的地址可以同时测请求。
+  - 线路自动选择：读 `shared/api-config.json`，按顺序优先用又通又快的地址，连不上自动切换，也可手动固定。
+  - 通知：没有厂商推送，用前台服务定时请求 `sync`（默认 60 秒，锁屏时放慢）。是否能在后台持续接收取决于手机的省电设置。
+
+轮询会消耗免费额度：安卓 App 默认每分钟一次请求（锁屏约每 3 分钟），Cloudflare 免费版每天约 10 万次请求；人数多时可以在 App 里把默认间隔调长。
