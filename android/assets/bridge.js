@@ -9,14 +9,14 @@
   function put(k, v) { if (v) set.call(localStorage, k, v); else del.call(localStorage, k); }
   try {
     put('user', app.user); put('token', app.token); put('av', app.av);
-    put('theme', app.theme); put('skin', app.skin);
+    put('theme', app.theme); put('skin', app.skin); if (app.lang) put('lang', app.lang);
     if (app.api) put('api_base', JSON.stringify({ u: app.api, t: Date.now() }));
   } catch (e) { }
   if (!bridge) return;
 
   var timer;
   function report(key) {
-    if (key === 'skin' || key === 'theme') { bridge.pref(key, localStorage.getItem(key) || ''); return; }
+    if (key === 'skin' || key === 'theme' || key === 'lang') { bridge.pref(key, localStorage.getItem(key) || ''); return; }
     if (key !== 'user' && key !== 'token' && key !== 'av') return;
     clearTimeout(timer);   // 用户名和令牌是先后写入的，凑齐了再报
     timer = setTimeout(function () {
