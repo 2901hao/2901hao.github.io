@@ -10,6 +10,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Arrays;
+
 /** 登录 / 注册（和网站同一个账号） */
 public class LoginActivity extends BaseActivity {
     private boolean register;
@@ -20,17 +22,17 @@ public class LoginActivity extends BaseActivity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         title("2901班");
-        action("线路", "服务器线路", new View.OnClickListener() {
+        action(R.drawable.i_dns, "服务器线路", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(LoginActivity.this, ServerActivity.class)); }
         });
         LinearLayout box = Ui.col(this);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Ui.pad(box, 28, 32);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(getResources().getIdentifier("ic_launcher", "mipmap", getPackageName()));
-        box.addView(logo, Ui.size(this, 88, 88));
-        final TextView heading = Ui.title(this, "欢迎回来");
-        heading.setTextSize(22);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setContentDescription("2901班");
+        box.addView(logo, Ui.size(this, 104, 104));
+        final TextView heading = Ui.headline(this, "欢迎回来", 26);
         box.addView(heading, Ui.margin(this, Ui.wrap(), 0, 14, 0, 18));
         final EditText name = Ui.input(this, "用户名", false);
         final EditText pass = Ui.input(this, "密码", false);
@@ -89,6 +91,13 @@ public class LoginActivity extends BaseActivity {
                 });
             }
         });
+        box.addView(Ui.link(this, "界面风格：" + Skin.NAMES[Arrays.asList(Skin.IDS).indexOf(Skin.id())], new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Ui.menu(LoginActivity.this, "界面风格", Arrays.asList(Skin.NAMES), new Ui.Pick() {
+                    @Override public void pick(int w) { Skin.set("skin", Skin.IDS[w]); recreate(); }
+                });
+            }
+        }), Ui.margin(this, Ui.wrap(), 0, 24, 0, 0));
         show(Ui.scroll(this, box));
     }
 }

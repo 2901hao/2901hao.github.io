@@ -54,13 +54,11 @@ public class UserActivity extends BaseActivity {
         final boolean me = p.optBoolean("is_me"), followed = p.optBoolean("followed_by_me"), blocked = p.optBoolean("i_blocked");
         final String user = p.optString("username");
         LinearLayout c = Ui.col(this);
-        c.setBackgroundColor(Ui.card(this));
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         Ui.pad(c, 18, 18);
         c.addView(Ui.avatar(this, user, p.optString("av"), 80), Ui.size(this, 80, 80));
         // 名字单独占一整行，长名字换行显示，不和按钮抢宽度
-        TextView n = Ui.title(this, user);
-        n.setTextSize(22);
+        TextView n = Ui.headline(this, user, 22);
         n.setGravity(Gravity.CENTER);
         n.setTextIsSelectable(true);
         c.addView(n, Ui.margin(this, Ui.fill(), 0, 10, 0, 2));
@@ -79,13 +77,13 @@ public class UserActivity extends BaseActivity {
         c.addView(stats, Ui.fill());
         if (!me) {
             LinearLayout acts = Ui.row(this);
-            acts.addView(Ui.button(this, followed ? "已关注" : "＋ 关注", !followed, new View.OnClickListener() {
+            acts.addView(Ui.button(this, followed ? "已关注" : "关注", !followed, new View.OnClickListener() {
                 @Override public void onClick(View v) { act("/api/forum/follow", App.json("name", user, "on", !followed)); }
             }), Ui.grow());
             acts.addView(Ui.button(this, "发消息", false, new View.OnClickListener() {
                 @Override public void onClick(View v) { openChat(user); }
             }), Ui.margin(this, Ui.grow(), 10, 0, 0, 0));
-            acts.addView(Ui.button(this, "⋯", false, new View.OnClickListener() {
+            acts.addView(Ui.iconButton(this, R.drawable.i_more_vert, Ui.ink(this), "更多", new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Ui.menu(UserActivity.this, user, Arrays.asList(blocked ? "取消拉黑" : "拉黑"), new Ui.Pick() {
                         @Override public void pick(int w) {
@@ -96,24 +94,23 @@ public class UserActivity extends BaseActivity {
                         }
                     });
                 }
-            }), Ui.margin(this, Ui.wrap(), 10, 0, 0, 0));
+            }), Ui.margin(this, Ui.size(this, 46, 46), 6, 0, 0, 0));
             c.addView(acts, Ui.margin(this, Ui.fill(), 0, 14, 0, 0));
         }
-        head.addView(c, Ui.fill());
-        head.addView(Ui.divider(this));
-        head.addView(Ui.cell(this, Ui.icon(this, "📋"), me ? "我的论坛主页" : "TA 的论坛主页", "帖子、评论、收藏（网页版）", null, new View.OnClickListener() {
-            @Override public void onClick(View v) { Ui.web(UserActivity.this, "forum/#/u/" + Uri.encode(user)); }
-        }), Ui.fill());
-        TextView h = Ui.soft(this, "动态");
-        Ui.pad(h, 14, 9);
-        head.addView(h);
+        head.addView(Ui.card(this, c));
+        LinearLayout more = Ui.group(this);
+        Ui.into(more, Ui.cell(this, Ui.icon(this, R.drawable.i_forum_o), me ? "我的论坛主页" : "TA 的论坛主页", "帖子、评论、收藏", Ui.glyph(this, R.drawable.i_chevron_right, Ui.soft(this), 20), new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.page(UserActivity.this, "forum/#/u/" + Uri.encode(user), "论坛主页"); }
+        }));
+        head.addView(more);
+        head.addView(Ui.section(this, "动态"));
+        Fonts.apply(head);
     }
 
     private View stat(int n, String label) {
         LinearLayout c = Ui.col(this);
         c.setGravity(Gravity.CENTER);
-        TextView v = Ui.title(this, String.valueOf(n));
-        v.setTextSize(18);
+        TextView v = Ui.headline(this, String.valueOf(n), 19);
         c.addView(v, Ui.wrap());
         c.addView(Ui.soft(this, label), Ui.wrap());
         return c;

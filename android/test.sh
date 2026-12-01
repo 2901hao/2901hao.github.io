@@ -5,5 +5,5 @@ cd "$(dirname "$0")"
 JSON_JAR=${JSON_JAR:-/usr/share/java/json.jar}
 OUT=build/test; rm -rf $OUT; mkdir -p $OUT
 S=src/com/ssy2901/hao
-javac -encoding utf-8 -nowarn -classpath "$JSON_JAR" -d $OUT $S/ServerSelector.java $S/Net.java $S/Inbox.java test/CoreTest.java
+javac -encoding utf-8 -nowarn -classpath "$JSON_JAR" -d $OUT $S/ServerSelector.java $S/Net.java $S/Inbox.java $S/Offline.java test/CoreTest.java
 java -classpath "$OUT:$JSON_JAR" com.ssy2901.hao.CoreTest "$@"

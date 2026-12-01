@@ -135,7 +135,19 @@ public final class CoreTest {
         ok(local.equals(s.peek()), "switched");
     }
 
+    static void offline() {
+        ok(Offline.kind("https://2901hao.github.io/forum/").equals(Offline.Kind.PAGE), "site page is local");
+        ok(Offline.kind("https://2901hao.github.io/music/").equals(Offline.Kind.BROWSER), "music stays online");
+        ok(Offline.kind("https://example.com/").equals(Offline.Kind.BROWSER), "external goes to browser");
+        ok(Offline.asset("forum/index.html").equals("web/forum/index.html"), "asset path");
+        ok(Offline.asset("_fonts/sans-400.otf").equals("fonts/sans-400.otf"), "font path");
+        ok(Offline.asset("../secret") == null, "rejects ..");
+        ok(Offline.inject("<html><head></head></html>", "var a=1;").contains("var a=1;"), "inject");
+        ok(Offline.mime("a.js").contains("javascript") && Offline.mime("a.css").equals("text/css"), "mime");
+    }
+
     public static void main(String[] args) throws Exception {
+        offline();
         servers();
         inbox();
         if (args.length > 0) network(args[0]);

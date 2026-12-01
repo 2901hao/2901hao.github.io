@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -44,12 +43,6 @@ public class MomentsActivity extends BaseActivity {
         });
     }
 
-    private TextView head(String s) {
-        TextView t = Ui.soft(this, s);
-        Ui.pad(t, 14, 10);
-        return t;
-    }
-
     private void hot() {
         show(Ui.empty(this, "加载中…"));
         app.api("/api/social/hot", null, new App.Callback() {
@@ -57,21 +50,21 @@ public class MomentsActivity extends BaseActivity {
                 if (!alive()) return;
                 if (!r.ok()) { show(Ui.empty(MomentsActivity.this, App.error(r))); return; }
                 LinearLayout box = Ui.col(MomentsActivity.this);
-                box.addView(head("热门话题（7 天）"));
+                box.addView(Ui.section(MomentsActivity.this, "热门话题（7 天）"));
                 JSONArray t = r.body.optJSONArray("tags");
                 for (int i = 0; i < t.length(); i++) {
                     final String tag = t.optJSONObject(i).optString("tag");
-                    box.addView(Ui.cell(MomentsActivity.this, Ui.icon(MomentsActivity.this, String.valueOf(i + 1)), "#" + tag + "#", t.optJSONObject(i).optInt("count") + " 条动态", null, new View.OnClickListener() {
+                    Ui.add(box, Ui.cell(MomentsActivity.this, Ui.icon(MomentsActivity.this, String.valueOf(i + 1)), "#" + tag + "#", t.optJSONObject(i).optInt("count") + " 条动态", null, new View.OnClickListener() {
                         @Override public void onClick(View v) { startActivity(new Intent(MomentsActivity.this, MomentsActivity.class).putExtra("tag", tag)); }
                     }));
                 }
                 if (t.length() == 0) box.addView(Ui.empty(MomentsActivity.this, "还没有热门话题。发动态时用 #话题# 就能上榜。"));
-                box.addView(head("论坛热帖"));
+                box.addView(Ui.section(MomentsActivity.this, "论坛热帖"));
                 JSONArray p = r.body.optJSONArray("posts");
                 for (int i = 0; i < p.length(); i++) {
                     final JSONObject o = p.optJSONObject(i);
-                    box.addView(Ui.cell(MomentsActivity.this, Ui.icon(MomentsActivity.this, String.valueOf(i + 1)), o.optString("title"),
-                            o.optString("author") + " · ♥ " + o.optInt("like_count") + " · 💬 " + o.optInt("reply_count"), null, new View.OnClickListener() {
+                    Ui.add(box, Ui.cell(MomentsActivity.this, Ui.icon(MomentsActivity.this, String.valueOf(i + 1)), o.optString("title"),
+                            o.optString("author") + " · 赞 " + o.optInt("like_count") + " · 评论 " + o.optInt("reply_count"), null, new View.OnClickListener() {
                                 @Override public void onClick(View v) { startActivity(new Intent(MomentsActivity.this, PostActivity.class).putExtra("id", o.optLong("id"))); }
                             }));
                 }

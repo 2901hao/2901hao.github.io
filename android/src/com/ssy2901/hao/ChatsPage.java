@@ -41,17 +41,17 @@ class ChatsPage extends MainActivity.Page {
         super(a);
         LinearLayout box = Ui.col(a);
         notice = Ui.soft(a, "");
-        notice.setBackgroundColor(0x33FFC107);
+        notice.setBackground(Ui.round(0x33FFC107, Ui.dp(a, 8)));
         Ui.pad(notice, 14, 8);
         notice.setVisibility(View.GONE);
-        box.addView(notice, Ui.fill());
-        search = Ui.input(a, "搜索", false);
+        box.addView(notice, Ui.margin(a, Ui.fill(), 12, 8, 12, 0));
+        search = Ui.search(a, "搜索聊天");
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
             @Override public void afterTextChanged(Editable e) { draw(); }
         });
-        box.addView(search, Ui.margin(a, Ui.fill(), 12, 8, 12, 8));
+        box.addView(search, Ui.margin(a, Ui.fill(), 12, 10, 12, 8));
         list = Ui.col(a);
         list.addView(Ui.empty(a, "加载中…"));
         box.addView(list, Ui.fill());
@@ -144,15 +144,22 @@ class ChatsPage extends MainActivity.Page {
         list.removeAllViews();
         for (final Item it : items) {
             if (q.length() > 0 && !it.title.toLowerCase().contains(q)) continue;
-            View left = it.group > 0 ? Ui.icon(a, "👥") : Ui.avatar(a, it.title, it.av, 46);
-            if (it.group > 0) left.setLayoutParams(Ui.size(a, 46, 46));
+            View left = it.group > 0 ? Ui.icon(a, R.drawable.i_group) : Ui.avatar(a, it.title, it.av, 48);
+            if (it.group > 0) {
+                left.setLayoutParams(Ui.size(a, 48, 48));
+                left.setBackground(Ui.round(Skin.of(a).tonal, Ui.dp(a, 48 * Skin.of(a).avatarRadius)));
+            }
             LinearLayout right = Ui.col(a);
             right.setGravity(Gravity.END);
             right.addView(Ui.text(a, Ui.when(it.at), 11, Ui.soft(a)));
-            right.addView(Ui.badge(a, it.unread), new LinearLayout.LayoutParams(-2, Ui.dp(a, 18)));
+            LinearLayout marks = Ui.row(a);
+            if (it.muted) marks.addView(Ui.glyph(a, R.drawable.i_notifications_off, Ui.soft(a), 15), Ui.margin(a, Ui.size(a, 15, 15), 0, 0, 5, 0));
+            if (pins.contains(it.key)) marks.addView(Ui.glyph(a, R.drawable.i_push_pin, Ui.blue(a), 15), Ui.margin(a, Ui.size(a, 15, 15), 0, 0, 5, 0));
+            marks.addView(Ui.badge(a, it.unread), new LinearLayout.LayoutParams(-2, Ui.dp(a, 18)));
+            right.addView(marks, Ui.margin(a, Ui.wrap(), 0, 4, 0, 0));
             String draft = a.app.prefs.getString("draft_" + a.app.user() + "_" + it.key, "");
-            LinearLayout cell = Ui.cell(a, left, (pins.contains(it.key) ? "📌 " : "") + it.title,
-                    draft.length() > 0 ? "[草稿] " + draft : (it.muted ? "🔕 " : "") + it.preview, right, new View.OnClickListener() {
+            LinearLayout cell = Ui.cell(a, left, it.title,
+                    draft.length() > 0 ? "[草稿] " + draft : it.preview, right, new View.OnClickListener() {
                         @Override public void onClick(View v) { if (it.group > 0) a.openGroup(it.group); else a.openChat(it.title); }
                     });
             // 名字和预览各占一行，过长用省略号
@@ -172,9 +179,9 @@ class ChatsPage extends MainActivity.Page {
                     return true;
                 }
             });
-            list.addView(cell, Ui.fill());
+            Ui.add(list, cell);
         }
-        if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有聊天。点右上角 ＋ 找同学聊聊。"));
+        if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有聊天。点右下角 ＋ 找同学聊聊。"));
     }
 
     void add() {

@@ -37,7 +37,8 @@ public final class Notifier {
     }
 
     private static Notification.Builder builder(Context c, String channel) {
-        Notification.Builder b = new Notification.Builder(c).setSmallIcon(R.drawable.ic_stat).setColor(0xFF024FA2);
+        Notification.Builder b = new Notification.Builder(c).setSmallIcon(R.drawable.ic_stat).setColor(0xFF024FA2)
+                .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(), R.mipmap.ic_launcher));
         if (Build.VERSION.SDK_INT >= 26) {
             try { Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, channel); }
             catch (Exception e) { android.util.Log.w("2901", "setChannelId", e); }

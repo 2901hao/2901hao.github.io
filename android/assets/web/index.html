@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="2901班">
+<link rel="manifest" href="app/manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="app/icons/icon-192.png?v=2" sizes="192x192">
+<link rel="apple-touch-icon" href="app/icons/icon-180.png?v=2">
+<title data-i18n="h.doc">2901班 官网</title>
+<script src="shared/apibase.js?v=20261111a"></script>
+<script src="shared/i18n.js?v=20261129a"></script>
+<script src="shared/theme.js?v=20261124a"></script>
+<!-- 字体由 shared/skin.js 按当前风格 + 语言按需加载（纸白风：思源宋体 SC/TC/HK/JP/KR 或 Times New Roman→Tinos；玻璃风：快乐体 + 思源黑体） -->
+<script src="shared/skin.js?v=20261129b"></script>
+<link rel="stylesheet" href="shared/skins.css?v=20261129b">
+<style>
+  /* 配色：深海军蓝 + 正红 + 纸白；字体：思源宋体 SemiBold（Noto Serif SC 600） */
+  :root {
+    --blue: #024FA2;
+    --red: #ED1C27;
+    --paper: #FAF8F3;
+    --paper-2: #F1EDE4;
+    --ink: #0B1F44;
+    --ink-soft: #55627D;
+    --line: #D9D3C4;
+    --white-band: #FFFFFF;
+    /* 供共用登录弹窗使用 */
+    --color-bg: var(--paper); --color-bg-alt: var(--paper-2); --color-card: #FFFFFF;
+    --color-ink: var(--ink); --color-ink-soft: var(--ink-soft); --color-line: var(--line);
+    --color-sky: var(--blue); --color-grass: #1E8A57; --danger: #C9151F; --field-bg: #FFFFFF;
+    --font: "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", "STSong", "SimSun", serif;
+    color-scheme: light;
+  }
+  /* 各语言的首页字体（只有首页随语言换字体，其它页面字体不变） */
+  html[data-lang="zh-CN"] { --font: "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", "STSong", "SimSun", serif; }
+  html[data-lang="zh-TW"], html[data-lang="nan"] { --font: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif TW", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif SC", serif; }
+  html[data-lang="yue"] { --font: "Noto Serif HK", "Source Han Serif HK", "Noto Serif TC", "Songti TC", "MingLiU_HKSCS", "PMingLiU", "Noto Serif SC", serif; }
+  html[data-lang="ja"] { --font: "Noto Serif JP", "Source Han Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", "Noto Serif SC", serif; }
+  html[data-lang="ko"] { --font: "Noto Serif KR", "Source Han Serif K", "AppleMyungjo", "Batang", "Noto Serif SC", serif; }
+  html[data-lang="en"], html[data-lang="de"], html[data-lang="ru"] { --font: "Times New Roman", "Tinos", "Liberation Serif", "Noto Serif SC", serif; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --blue: #3B82DB; --red: #FF4650;
+      --paper: #08122A; --paper-2: #0E1B3B; --ink: #F3EFE6; --ink-soft: #A5B1CB; --line: #24345C; --white-band: #EDE8DC;
+      --color-card: #0E1B3B; --color-grass: #56C48C; --danger: #FF7A82; --field-bg: #0A1630;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --blue: #3B82DB; --red: #FF4650;
+    --paper: #08122A; --paper-2: #0E1B3B; --ink: #F3EFE6; --ink-soft: #A5B1CB; --line: #24345C; --white-band: #EDE8DC;
+    --color-card: #0E1B3B; --color-grass: #56C48C; --danger: #FF7A82; --field-bg: #0A1630;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--font); font-weight: 600;
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s, color .25s;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+  /* 顶栏 */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 0 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: .12em; }
+  .brand i { width: 10px; height: 10px; background: var(--red); display: inline-block; transform: rotate(45deg); }
+  .bar { flex-wrap: wrap; row-gap: 8px; }
+  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; max-width: 100%; }
+  .tools .ax-bar { flex-wrap: wrap; justify-content: flex-end; }
+  .tools .pill { white-space: nowrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+    font: 600 14px/1 var(--font); color: var(--ink); cursor: pointer;
+    background: transparent; border: 1px solid var(--line); border-radius: 999px;
+    transition: border-color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--blue); }
+  .pill:focus-visible, .row:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .theme-btn { padding: 8px 11px; font-size: 15px; }
+
+  /* Hero */
+  .hero { padding: 44px 0 40px; }
+  @media (min-width: 820px) { .hero { padding: 72px 0 64px; } }
+  .eyebrow { font-size: 13px; letter-spacing: .32em; color: var(--red); margin: 0 0 18px; }
+  h1 { margin: 0; font-weight: 600; font-size: clamp(54px, 13vw, 112px); line-height: 1.02; letter-spacing: .02em; }
+  h1 span { display: block; }
+  h1 .acc { color: var(--blue); }
+  .lead { margin: 22px 0 0; max-width: 24em; font-size: 16px; line-height: 1.9; color: var(--ink-soft); }
+  .hello { margin: 18px 0 0; min-height: 24px; font-size: 14px; color: var(--ink); }
+  .hello b { color: var(--blue); overflow-wrap: anywhere; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  html .cta a.pill.go { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* 入口列表 */
+  .rows { border-top: 1px solid var(--ink); }
+  .row {
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 6px 14px; align-items: center;
+    padding: 24px 16px; border-bottom: 1px solid var(--line);
+    transition: background .2s, color .2s, padding .2s;
+  }
+  @media (min-width: 720px) { .row { grid-template-columns: 90px 260px 1fr auto; padding: 30px 22px; } }
+  .no { font-size: 15px; letter-spacing: .1em; color: var(--red); grid-row: 1 / span 2; align-self: start; padding-top: 6px; }
+  @media (min-width: 720px) { .no { grid-row: auto; align-self: center; padding: 0; } }
+  .t { font-size: clamp(26px, 5vw, 34px); line-height: 1.2; }
+  .t small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .3em; color: var(--ink-soft); }
+  .d { grid-column: 2; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+  @media (min-width: 720px) { .d { grid-column: auto; } }
+  .arr { grid-column: 3; grid-row: 1 / span 2; font-size: 26px; transition: transform .2s; }
+  @media (min-width: 720px) { .arr { grid-column: auto; grid-row: auto; } }
+  .row:hover { background: var(--blue); color: #fff; padding-left: 30px; }
+  .row:nth-child(2):hover { background: var(--red); }
+  .row:hover .no, .row:hover .d, .row:hover .t small { color: rgba(255,255,255,.88); }
+  .row:hover .arr { transform: translateX(8px); }
+
+
+  /* 连通性测试面板 */
+  .pingpanel { border-bottom: 1px solid var(--line); padding: 18px 16px 22px; background: color-mix(in srgb, var(--paper-2) 60%, transparent); }
+  @media (min-width: 720px) { .pingpanel { padding: 22px 22px 26px 112px; } }
+  .pingpanel[hidden] { display: none; }
+  .ping-cur { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); }
+  .ping-cur b { color: var(--ink); word-break: break-all; }
+  .ping-list { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .ping-item { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--color-card, #fff); font-size: 14px; }
+  .ping-item.cur { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
+  .ping-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-soft); }
+  .ping-dot.ok { background: #1E8E3E; } .ping-dot.mid { background: #E37400; } .ping-dot.bad { background: #D93025; }
+  .ping-host { min-width: 0; overflow-wrap: anywhere; }
+  .ping-host small { display: block; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+  .ping-ms { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .ping-tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--blue); color: var(--blue); white-space: nowrap; }
+  .ping-use { font: 600 13px/1 var(--font); padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .ping-use:hover { border-color: var(--blue); }
+  .ping-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .ping-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-soft); }
+  @media (max-width: 520px) { .ping-item { grid-template-columns: 12px 1fr auto; } .ping-item .ping-tag, .ping-item .ping-use { grid-column: 2 / -1; justify-self: start; } }
+  .note { margin: 22px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-soft); }
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 22px 0 calc(30px + env(safe-area-inset-bottom, 0px)); font-size: 12px; letter-spacing: .2em; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  /* 登录弹窗/菜单沿用共用样式，这里只对齐字体 */
+  .ax-dlg, .ax-menu button, .ax-dlg input, .ax-tabs button, .ax-row button { font-family: var(--font) !important; }
+  /* 拉丁 / 西里尔文字比汉字窄但更长：收小大标题、放宽字距，避免溢出 */
+  html[data-lang="en"] h1, html[data-lang="de"] h1, html[data-lang="ru"] h1 { font-size: clamp(44px, 9.5vw, 84px); line-height: 1.08; letter-spacing: 0; overflow-wrap: anywhere; }
+  html[data-lang="en"] .brand, html[data-lang="de"] .brand, html[data-lang="ru"] .brand { letter-spacing: .04em; }
+  html[data-lang="en"] .eyebrow, html[data-lang="de"] .eyebrow, html[data-lang="ru"] .eyebrow { letter-spacing: .16em; }
+  html[data-lang="en"] .t, html[data-lang="de"] .t, html[data-lang="ru"] .t { font-size: clamp(24px, 4.4vw, 30px); overflow-wrap: anywhere; }
+  html[data-lang="en"] .lead, html[data-lang="de"] .lead, html[data-lang="ru"] .lead { font-size: 17px; line-height: 1.7; max-width: 28em; }
+  html[data-lang="en"] .d, html[data-lang="de"] .d, html[data-lang="ru"] .d { font-size: 15px; }
+  html[data-lang="en"] footer, html[data-lang="de"] footer, html[data-lang="ru"] footer { letter-spacing: .06em; }
+  html[data-lang="ja"] h1, html[data-lang="ko"] h1 { font-size: clamp(44px, 9.5vw, 88px); }
+  .lx-menu { font-family: system-ui, sans-serif; }
+  @media (max-width: 420px) { .bar { gap: 8px; } .brand { font-size: 15px; letter-spacing: .04em; } .tools { gap: 6px; } .pill { padding: 8px 10px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./"><i></i><span data-i18n="h.brand">2901班</span></a>
+    <div class="tools"><span id="langbtn"></span><span id="skinbtn"></span><span id="themebtn"></span><div id="authbar"></div></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-i18n="h.eyebrow">CLASS 2901 · 班级主页</p>
+      <h1><span data-i18n="h.h1a">2901班</span><span class="acc" data-i18n="h.h1b">官网</span></h1>
+      <p class="lead" data-i18n="h.lead">运动会的荣誉、课间的小游戏、大家聊天的地方，都在这里。</p>
+      <div class="hello" id="hello"></div>
+      <div class="cta"><a class="pill go" href="app/" data-i18n="h.open">打开 App</a><a class="pill" href="install/" data-i18n="h.r8.t">安装到手机</a></div>
+    </div>
+  </section>
+
+  <nav class="rows" aria-label="站内导航" data-i18n-aria="h.nav">
+    <a class="row" href="sports/">
+      <span class="no">01</span>
+      <span class="t"><span data-i18n="h.r1.t">运动会统计</span><small>SPORTS</small></span>
+      <span class="d" data-i18n="h.r1.d">每一枚奖牌、每一分团体积分，一页看全。</span>
+      <span class="arr">→</span>
+    </a>
+    <a class="row" href="school/">
+      <span class="no">02</span>
+      <span class="t"><span data-i18n="h.r2.t">游戏</span><small>GAME</small></span>
+      <span class="d" id="r2d">辽宁省中学大战：14 所学校对碰，为你的学校赢积分、上排行榜。</span>
+      <span class="arr">→</span>
+    </a>
+    <a class="row" href="forum/">
+      <span class="no">03</span>
+      <span class="t"><span data-i18n="h.r3.t">论坛</span><small>FORUM</small></span>
+      <span class="d" data-i18n="h.r3.d">发帖、回帖，聊学习也聊八卦。登录后即可参与。</span>
+      <span class="arr">→</span>
+    </a>
+    <a class="row" href="#ping" id="pingrow" role="button" aria-expanded="false" aria-controls="pingpanel">
+      <span class="no">04</span>
+      <span class="t"><span data-i18n="h.r4.t">连通性测试</span><small>STATUS</small></span>
+      <span class="d" data-i18n="h.r4.d">看看各个后端地址现在通不通、延迟多少，以及当前用的是哪一个。</span>
+      <span class="arr" id="pingarr">↓</span>
+    </a>
+    <section class="pingpanel" id="pingpanel" hidden aria-live="polite"></section>
+    <a class="row" href="https://2901space.github.io" target="_blank" rel="noopener">
+      <span class="no">05</span>
+      <span class="t"><span data-i18n="h.r5.t">生物错题统计</span><small>BIOLOGY</small></span>
+      <span class="d" data-i18n="h.r5.d">跳转到 2901space.github.io，查看生物错题统计。</span>
+      <span class="arr">↗</span>
+    </a>
+    <a class="row" href="forum/#/drive">
+      <span class="no">06</span>
+      <span class="t"><span data-i18n="h.r6.t">2901网盘</span><small>DRIVE</small></span>
+      <span class="d" data-i18n="h.r6.d">你的文件、图片和分享链接，一键直达。需要登录。</span>
+      <span class="arr">→</span>
+    </a>
+    <a class="row" href="app/">
+      <span class="no">07</span>
+      <span class="t"><span data-i18n="h.r7.t">聊天与动态</span><small>CHAT</small></span>
+      <span class="d" data-i18n="h.r7.d">私信、群聊、朋友圈式动态和热搜，像用手机 App 一样。</span>
+      <span class="arr">→</span>
+    </a>
+    <a class="row" href="install/">
+      <span class="no">08</span>
+      <span class="t"><span data-i18n="h.r8.t">安装到手机</span><small>INSTALL</small></span>
+      <span class="d" data-i18n="h.r8.d">iPhone 描述文件和安卓 APK，桌面上一点就开。</span>
+      <span class="arr">→</span>
+    </a>
+  </nav>
+  <p class="note" data-i18n="h.note">一个账号通用：在首页、游戏或论坛任意一处登录，其它页面会自动保持登录状态。右上角可切换语言和亮色 / 暗色 / 跟随系统。</p>
+
+  <footer><span data-i18n="h.foot">2901 班 · 官网</span><span>CLASS 2901</span></footer>
+</div>
+
+<script src="shared/auth.js?v=20261124a"></script>
+<script>
+  I18n.mount(document.getElementById('langbtn'));
+  Skin.mount(document.getElementById('skinbtn'));
+  Theme.mount(document.getElementById('themebtn'));
+  Auth.mountBar(document.getElementById('authbar'));
+  function hello() {
+    var el = document.getElementById('hello');
+    el.textContent = '';
+    if (Auth.isLoggedIn()) {
+      el.appendChild(document.createTextNode(I18n.t('h.hello.in')));
+      var b = document.createElement('b'); b.textContent = Auth.user(); el.appendChild(b);
+    } else {
+      el.textContent = I18n.t('h.hello.out');
+    }
+  }
+  function texts() {   // 带参数的文案
+    document.getElementById('r2d').textContent = I18n.t('h.r2.d', { game: I18n.t('g.title') });
+    hello();
+  }
+  texts();
+  I18n.onChange(texts);
+  /* ---- 连通性测试：测每个后端地址的 /api/ping 延迟（每个地址测 3 次取中间值） ---- */
+  (function () {
+    var row = document.getElementById('pingrow'), panel = document.getElementById('pingpanel'), arr = document.getElementById('pingarr');
+    var last = null, running = false;
+    function host(u) { try { var x = new URL(u); return { h: x.host, p: x.pathname.replace(/\/$/, '') }; } catch (e) { return { h: u, p: '' }; } }
+    function cls(ms) { return ms == null ? 'bad' : ms < 400 ? 'ok' : ms < 1200 ? 'mid' : 'bad'; }
+    function draw() {
+      var T = I18n.t, cur = window.ApiBase ? ApiBase.get() : '';
+      panel.textContent = '';
+      var ch = host(cur);
+      var p = document.createElement('p'); p.className = 'ping-cur';
+      p.appendChild(document.createTextNode(T('h.ping.cur') + '：')); var b = document.createElement('b'); b.textContent = ch.h + ch.p; p.appendChild(b);
+      panel.appendChild(p);
+      var ul = document.createElement('ul'); ul.className = 'ping-list';
+      var best = null;
+      (last || (window.ApiBase ? ApiBase.list().map(function (u) { return { base: u, ms: undefined }; }) : [])).forEach(function (r) { if (r.ms != null && (best == null || r.ms < best)) best = r.ms; });
+      (last || (window.ApiBase ? ApiBase.list().map(function (u) { return { base: u, ms: undefined }; }) : [])).forEach(function (r, i) {
+        var hh = host(r.base), li = document.createElement('li'); li.className = 'ping-item' + (r.base === cur ? ' cur' : '');
+        var dot = document.createElement('span'); dot.className = 'ping-dot' + (r.ms === undefined ? '' : ' ' + cls(r.ms)); li.appendChild(dot);
+        var nm = document.createElement('span'); nm.className = 'ping-host'; nm.appendChild(document.createTextNode(hh.h));
+        var sm = document.createElement('small'); sm.textContent = (i === 0 ? T('h.ping.primary') : T('h.ping.backup')) + (hh.p ? ' · ' + hh.p : ''); nm.appendChild(sm); li.appendChild(nm);
+        var ms = document.createElement('span'); ms.className = 'ping-ms';
+        ms.textContent = r.ms === undefined ? (running ? T('h.ping.testing') : '—') : r.ms == null ? T('h.ping.fail') : r.ms + ' ms' + (r.ms === best && last.length > 1 ? ' ★' : '');
+        li.appendChild(ms);
+        if (r.base === cur) { var tg = document.createElement('span'); tg.className = 'ping-tag'; tg.textContent = T('h.ping.inuse'); li.appendChild(tg); }
+        else if (r.ms != null && r.ms !== undefined) {
+          var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ping-use'; bt.textContent = T('h.ping.use');
+          bt.onclick = function () { ApiBase.set(r.base); draw(); }; li.appendChild(bt);
+        }
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+      var act = document.createElement('div'); act.className = 'ping-actions';
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'ping-use'; go.disabled = running; go.textContent = running ? T('h.ping.testing') : (last ? T('h.ping.again') : T('h.ping.run'));
+      go.onclick = run; act.appendChild(go); panel.appendChild(act);
+      var nt = document.createElement('p'); nt.className = 'ping-note'; nt.textContent = T('h.ping.note'); panel.appendChild(nt);
+    }
+    function run() {
+      if (running || !window.ApiBase) return;
+      running = true; last = ApiBase.list().map(function (u) { return { base: u, ms: undefined }; }); draw();
+      ApiBase.test(function (r, i) { last[i] = r; draw(); }).then(function (all) { running = false; last = all; draw(); });
+    }
+    row.addEventListener('click', function (e) {
+      e.preventDefault();
+      var open = panel.hidden; panel.hidden = !open; row.setAttribute('aria-expanded', open ? 'true' : 'false'); arr.textContent = open ? '↑' : '↓';
+      if (open) { draw(); if (!last) run(); }
+    });
+    I18n.onChange(function () { if (!panel.hidden) draw(); });
+  })();
+
+  Auth.onChange(hello);
+</script>
+</body>
+</html>

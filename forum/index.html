@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="../app/icons/icon-192.png?v=2" sizes="192x192">
+<link rel="apple-touch-icon" href="../app/icons/icon-180.png?v=2">
 <title data-i18n="f.doc">2901班 论坛</title>
 <script src="../shared/apibase.js?v=20261111a"></script>
 <script src="../shared/i18n.js?v=20261129a"></script>
 <script src="../shared/theme.js?v=20261124a"></script>
-<script src="../shared/skin.js?v=20261124a"></script>
+<script src="../shared/skin.js?v=20261129b"></script>
 <link rel="stylesheet" href="../shared/site.css?v=20261124a">
-<link rel="stylesheet" href="../shared/skins.css?v=20261124a">
+<link rel="stylesheet" href="../shared/skins.css?v=20261129b">
 <style>
   .shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; max-width: 1000px; margin: 0 auto; padding: 0 18px; align-items: start; }
   .shell.nonav { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
@@ -333,7 +336,7 @@
   }
 
   /* ---------- 导航：桌面左侧分组栏 / 手机底部栏 ---------- */
-  var wantCompose = false, composeOpener = null;
+  var wantCompose = /[?&]compose=1/.test(location.search), composeOpener = null;
   function activeKey() {
     var hs = location.hash;
     if (/^#\/surveys|^#\/s\//.test(hs)) return 'surveys';

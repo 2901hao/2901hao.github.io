@@ -106,7 +106,6 @@ class MomentList {
         final String who = m.optString("author");
         LinearLayout r = Ui.row(a);
         r.setGravity(android.view.Gravity.TOP);
-        r.setBackgroundColor(Ui.card(a));
         Ui.pad(r, 14, 12);
         View av = Ui.avatar(a, who, m.optString("av"), 42);
         av.setOnClickListener(new View.OnClickListener() {
@@ -125,9 +124,7 @@ class MomentList {
         View imgs = images(m.optJSONArray("atts"));
         if (imgs != null) c.addView(imgs);
         if (rp != null) {
-            LinearLayout q = Ui.col(a);
-            q.setBackground(Ui.round(Ui.bg(a), Ui.dp(a, 8)));
-            Ui.pad(q, 10, 8);
+            LinearLayout q = Ui.inset(a);
             if (rp.optBoolean("gone")) q.addView(Ui.soft(a, "原动态已删除或不可见"));
             else {
                 q.addView(author(rp.optString("author")));
@@ -141,20 +138,18 @@ class MomentList {
         final boolean liked = m.optBoolean("liked");
         int likes = m.optInt("like_count"), comments = m.optInt("comment_count"), reposts = m.optInt("repost_count");
         LinearLayout acts = Ui.row(a);
-        TextView like = Ui.link(a, (liked ? "♥ " : "♡ ") + (likes > 0 ? String.valueOf(likes) : "赞"), new View.OnClickListener() {
+        acts.addView(Ui.action(a, liked ? R.drawable.i_favorite : R.drawable.i_favorite_o, likes > 0 ? String.valueOf(likes) : "赞", liked ? Ui.red(a) : Ui.soft(a), new View.OnClickListener() {
             @Override public void onClick(View v) {
                 a.api("/api/social/moment_like", App.json("id", id, "on", !liked), refresh(outer, id, detail));
             }
-        });
-        if (liked) like.setTextColor(Ui.red(a));
-        acts.addView(like, Ui.grow());
-        acts.addView(Ui.link(a, "💬 " + (comments > 0 ? String.valueOf(comments) : "评论"), new View.OnClickListener() {
+        }), Ui.grow());
+        acts.addView(Ui.action(a, R.drawable.i_mode_comment, comments > 0 ? String.valueOf(comments) : "评论", Ui.soft(a), new View.OnClickListener() {
             @Override public void onClick(View v) { comment(outer, id, detail, 0, null); }
         }), Ui.grow());
-        if (vis.equals("public")) acts.addView(Ui.link(a, "🔁 " + (reposts > 0 ? String.valueOf(reposts) : "转发"), new View.OnClickListener() {
+        if (vis.equals("public")) acts.addView(Ui.action(a, R.drawable.i_repeat, reposts > 0 ? String.valueOf(reposts) : "转发", Ui.soft(a), new View.OnClickListener() {
             @Override public void onClick(View v) { a.startActivity(new Intent(a, ComposeActivity.class).putExtra("repost", id)); }
         }), Ui.grow());
-        if (m.optBoolean("can_delete")) acts.addView(Ui.link(a, "删除", new View.OnClickListener() {
+        if (m.optBoolean("can_delete")) acts.addView(Ui.action(a, R.drawable.i_delete_outline, "删除", Ui.soft(a), new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Ui.confirm(a, "删除动态", "删除后无法恢复。", new Runnable() {
                     @Override public void run() {
@@ -168,9 +163,7 @@ class MomentList {
         c.addView(acts, Ui.fill());
         JSONArray likers = m.optJSONArray("likers"), cm = m.optJSONArray("comments");
         if ((likers != null && likers.length() > 0) || (cm != null && cm.length() > 0)) {
-            LinearLayout box = Ui.col(a);
-            box.setBackground(Ui.round(Ui.bg(a), Ui.dp(a, 8)));
-            Ui.pad(box, 10, 6);
+            LinearLayout box = Ui.inset(a);
             if (likers != null && likers.length() > 0) {
                 StringBuilder sb = new StringBuilder("♥ ");
                 for (int i = 0; i < likers.length(); i++) sb.append(i > 0 ? "，" : "").append(likers.optString(i));
@@ -205,8 +198,8 @@ class MomentList {
             c.addView(box, Ui.fill());
         }
         r.addView(c, Ui.grow());
-        outer.addView(r, Ui.fill());
-        outer.addView(Ui.divider(a));
+        outer.addView(Ui.card(a, r));
+        Fonts.apply(outer);
     }
 
     private View.OnClickListener open(final long id) {

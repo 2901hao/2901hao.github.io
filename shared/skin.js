@@ -1,5 +1,5 @@
 /* 2901班 官网 · 全站「界面风格」切换（所有页面共用，要放在 i18n.js 之后）
-   三套完整的全站风格：
+   三套完整的全站风格（默认 material）：
      paper  纸白宋体风 —— 首页的样子：纸白底、深海军蓝 + 正红、思源宋体 / Times New Roman、方正边框
      glass  玻璃风     —— 论坛 / 运动会的样子：暖白底 + 光斑、毛玻璃卡片、圆角、ZCOOL 快乐体 + 思源黑体
      material Material 风 —— 参照谷歌设计语言（Material Design 3）：白 / 灰底、蓝色强调、胶囊按钮、描边卡片、Roboto + Noto Sans
@@ -7,8 +7,8 @@
    实际样式在 shared/skins.css（用 html[data-skin] 区分）。 */
 (function () {
   'use strict';
-  var DEFAULT = 'paper';
-  var SKINS = ['paper', 'glass', 'material'];
+  var DEFAULT = 'material';
+  var SKINS = ['material', 'paper', 'glass'];
   var ICON = { paper: '📜', glass: '🫧', material: '🔷' };
   var buttons = [];
   var base = (function () {
@@ -45,7 +45,16 @@
   }
   function apply() {
     document.documentElement.setAttribute('data-skin', get());
-    fonts(); paint();
+    fonts(); paint(); tint();
+  }
+  /* 浏览器地址栏 / 状态栏颜色跟着风格走（只改页面里写了 theme-color 的那些） */
+  function tint() {
+    var m = document.querySelector('meta[name="theme-color"][data-skin-tint]');
+    if (!m) return;
+    var t = ls('theme');
+    var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var c = { material: ['#F3F6FC', '#2B2D30'], paper: ['#FAF8F3', '#0E1B3B'], glass: ['#FFFDF6', '#14192B'] }[get()];
+    m.setAttribute('content', c[dark ? 1 : 0]);
   }
   function set(s) {
     if (SKINS.indexOf(s) < 0) return;
@@ -63,8 +72,12 @@
   apply();   // 在 <head> 里最先执行，避免刷新时闪一下
   window.addEventListener('storage', function (e) { if (e.key === 'skin') apply(); });
   if (window.I18n) I18n.onChange(function () { fonts(); paint(); });
+  // 深浅色改变时（系统切换，或本页点了主题按钮）顺带更新状态栏颜色
+  if (window.MutationObserver) new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', tint); }
 
   window.Skin = {
+    list: SKINS, label: label,
     get: get, set: set,
     toggle: function () { set(SKINS[(SKINS.indexOf(get()) + 1) % SKINS.length]); },
     mount: function (el) {

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ssy2901.hao"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33" />
 
@@ -13,12 +13,14 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:name=".App"
         android:label="2901班"
         android:icon="@mipmap/ic_launcher"
-        android:theme="@style/AppTheme"
+        android:theme="@style/App.Material"
         android:allowBackup="false"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false">
@@ -40,6 +42,7 @@
         <activity android:name=".PostActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".NotificationsActivity" />
         <activity android:name=".ServerActivity" />
+        <activity android:name=".WebActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" android:windowSoftInputMode="adjustResize" />
 
         <service android:name=".NotifyService" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
