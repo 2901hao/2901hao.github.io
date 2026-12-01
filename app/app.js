@@ -694,8 +694,6 @@
     }
     function choose(icon, title, sg) { return h('div', { class: 'cell' }, [h('span', { class: 'ic' }, [ic(icon)]), h('div', { class: 'mid' }, [h('span', { class: 'title', text: title }), sg])]); }
     var nstate = !canNotify() ? 'none' : Notification.permission === 'granted' ? 'on' : Notification.permission === 'denied' ? 'denied' : 'off';
-    var lang = h('span', {});
-    I18n.mount(lang, { btnClass: 'btn' });
     var server = ''; try { server = new URL(ApiBase.get()).host; } catch (e) {}
     var skins = seg(Skin.list.map(Skin.label), Skin.list, Skin.get, function (k) { Skin.set(k); skins.paint(); });
     var themes = seg([T('th.auto'), T('th.light'), T('th.dark')], ['auto', 'light', 'dark'], Theme.get, function (k) { Theme.set(k); themes.paint(); });
@@ -712,7 +710,7 @@
     kids = kids.concat(section(T('me.sec.features'), [
       cell('star_o', T('me.marks'), { href: '../forum/#/marks' }), cell('folder', T('me.drive'), { href: '../forum/#/drive' }), cell('poll', T('me.surveys'), { href: '../forum/#/surveys' }),
       cell('sports_esports', T('me.game'), { href: '../school/' }), cell('emoji_events', T('me.sports'), { href: '../sports/' }), cell('home', T('me.home'), { href: '../' })]));
-    kids = kids.concat(section(T('me.sec.look'), [choose('palette', T('me.skin'), skins), choose('dark_mode', T('me.theme'), themes), cell('language', T('me.lang'), { right: lang })]));
+    kids = kids.concat(section(T('me.sec.look'), [choose('palette', T('me.skin'), skins), choose('dark_mode', T('me.theme'), themes), cell('language', T('me.lang'), { sub: (I18n.LANGS.filter(function (l) { return l.code === I18n.lang; })[0] || {}).name, run: function () { menu(T('me.lang'), I18n.LANGS.map(function (l) { return { label: l.name, run: function () { I18n.setLang(l.code); } }; })); } })]));
     kids = kids.concat(section(T('me.sec.notify'), [
       cell('notifications_o', T('me.notify'), { sub: T('me.notify.' + nstate) + ' · ' + T('me.notify.hint'), run: function () { if (nstate === 'off') Notification.requestPermission().then(function () { route(); }); } })]));
     kids = kids.concat(section(T('me.sec.app'), [
@@ -722,6 +720,8 @@
     f('profile', { name: me }).then(function (r) {
       if (my !== token || !good(r)) return;
       var u = r.body.profile, el = $view.querySelector('.prof');
+      var nv = u.av ? String(u.av) : ''; lsSet('av', nv);
+      var old = $view.querySelector('.group .av'); if (old) old.replaceWith(av(me, nv, 60));
       if (el) el.textContent = (u.bio || T('me.profileHint')) + '\n' + T('c.following') + ' ' + u.following + ' · ' + T('c.followers') + ' ' + u.followers + ' · ' + T('p.likes') + ' ' + u.likes_received;
     });
   }
