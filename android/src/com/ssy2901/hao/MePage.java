@@ -154,6 +154,14 @@ class MePage extends MainActivity.Page {
             @Override public void pick(int w) { restyle("theme", Skin.THEMES[w]); }
         });
 
+        row(R.drawable.i_language, "语言", Skin.LANG_NAMES[Arrays.asList(Skin.LANG_IDS).indexOf(Skin.lang())] + "（用于内置网页：论坛、管理后台等）", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Ui.menu(a, "语言", Arrays.asList(Skin.LANG_NAMES), new Ui.Pick() {
+                    @Override public void pick(int w) { Skin.set("lang", Skin.LANG_IDS[w]); draw(); }
+                });
+            }
+        });
+
         header("通知");
         check(R.drawable.i_chat_bubble_o, "新消息提醒", "notify_msg", null);
         check(R.drawable.i_notifications_o, "互动提醒", "notify_social", "回复、赞、关注、@我");

@@ -10,6 +10,14 @@ import java.util.Map;
 final class Skin {
     static final String[] IDS = {"material", "paper", "glass"};
     static final String[] NAMES = {"Material", "纸白宋体", "玻璃"};
+    /** 内置网页的语言（和网站 shared/i18n.js 的语言代码一致）；"" 表示由网页自己决定 */
+    static final String[] LANG_IDS = {"", "zh-CN", "zh-TW", "en", "yue", "nan", "de", "ko", "ja", "ru"};
+    static final String[] LANG_NAMES = {"自动", "简体中文", "正體中文", "English", "粵語", "台語", "Deutsch", "한국어", "日本語", "Русский"};
+    static String lang() {
+        String v = App.get().prefs.getString("lang", "");
+        for (String s : LANG_IDS) if (s.equals(v)) return v;
+        return "";
+    }
     static final String[] THEMES = {"auto", "light", "dark"};
     static final String[] THEME_NAMES = {"跟随系统", "浅色", "深色"};
 

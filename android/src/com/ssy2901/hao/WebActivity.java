@@ -201,7 +201,7 @@ public class WebActivity extends BaseActivity {
         String theme = Skin.theme();
         String base = app.net.servers().peek();
         JSONObject state = App.json("user", app.user(), "token", app.token(), "av", app.prefs.getString("av", ""),
-                "skin", Skin.id(), "theme", theme, "api", base == null ? "" : base);
+                "skin", Skin.id(), "theme", theme, "lang", Skin.lang(), "api", base == null ? "" : base);
         return template.replace("__APP__", state.toString().replace("<", "\\u003c"));
     }
 
@@ -302,7 +302,8 @@ public class WebActivity extends BaseActivity {
                 @Override public void run() {
                     boolean skin = key.equals("skin") && java.util.Arrays.asList(Skin.IDS).contains(value);
                     boolean theme = key.equals("theme") && java.util.Arrays.asList(Skin.THEMES).contains(value);
-                    if (skin || theme) { Skin.set(key, value); accept(); }
+                    boolean lang = key.equals("lang") && java.util.Arrays.asList(Skin.LANG_IDS).contains(value);
+                    if (skin || theme || lang) { Skin.set(key, value); accept(); }
                 }
             });
         }
