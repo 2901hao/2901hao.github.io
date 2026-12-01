@@ -1,10 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 三套风格的窗口主题（控件强调色等）；具体颜色见 Skin.java -->
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#14264D</item>
-        <item name="android:colorPrimaryDark">#0A1226</item>
-        <item name="android:colorAccent">#3B82DB</item>
-        <item name="android:windowBackground">@color/bg</item>
+    <style name="App.Material" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#8AB4F8</item>
+        <item name="android:colorPrimaryDark">#2B2D30</item>
+        <item name="android:colorAccent">#8AB4F8</item>
+        <item name="android:colorControlActivated">#8AB4F8</item>
+        <item name="android:windowBackground">@color/bg_material</item>
     </style>
-    <color name="bg">#0A1226</color>
+    <style name="App.Dialog.Material" parent="@android:style/Theme.Material.Dialog">
+        <item name="android:colorPrimary">#8AB4F8</item>
+        <item name="android:colorPrimaryDark">#2B2D30</item>
+        <item name="android:colorAccent">#8AB4F8</item>
+        <item name="android:colorControlActivated">#8AB4F8</item>
+    </style>
+    <style name="App.Paper" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#3B82DB</item>
+        <item name="android:colorPrimaryDark">#08122A</item>
+        <item name="android:colorAccent">#3B82DB</item>
+        <item name="android:colorControlActivated">#3B82DB</item>
+        <item name="android:windowBackground">@color/bg_paper</item>
+    </style>
+    <style name="App.Dialog.Paper" parent="@android:style/Theme.Material.Dialog">
+        <item name="android:colorPrimary">#3B82DB</item>
+        <item name="android:colorPrimaryDark">#08122A</item>
+        <item name="android:colorAccent">#3B82DB</item>
+        <item name="android:colorControlActivated">#3B82DB</item>
+    </style>
+    <style name="App.Glass" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#5CB6F5</item>
+        <item name="android:colorPrimaryDark">#14192B</item>
+        <item name="android:colorAccent">#5CB6F5</item>
+        <item name="android:colorControlActivated">#5CB6F5</item>
+        <item name="android:windowBackground">@color/bg_glass</item>
+    </style>
+    <style name="App.Dialog.Glass" parent="@android:style/Theme.Material.Dialog">
+        <item name="android:colorPrimary">#5CB6F5</item>
+        <item name="android:colorPrimaryDark">#14192B</item>
+        <item name="android:colorAccent">#5CB6F5</item>
+        <item name="android:colorControlActivated">#5CB6F5</item>
+    </style>
+    <color name="bg_material">#202124</color>
+    <color name="bg_paper">#08122A</color>
+    <color name="bg_glass">#14192B</color>
 </resources>

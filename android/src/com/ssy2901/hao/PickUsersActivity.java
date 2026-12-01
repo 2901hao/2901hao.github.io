@@ -37,12 +37,12 @@ public class PickUsersActivity extends BaseActivity {
         if (exclude == null) exclude = new ArrayList<String>();
         title(mode.equals("chat") ? "发起私聊" : mode.equals("group") ? "发起群聊" : "邀请同学");
         final EditText name = Ui.input(this, "群名称（可不填）", false);
-        if (!mode.equals("chat")) action("完成", "完成", new View.OnClickListener() {
+        if (!mode.equals("chat")) action("完成", new View.OnClickListener() {
             @Override public void onClick(View v) { done(name.getText().toString().trim()); }
         });
         LinearLayout box = Ui.col(this);
         if (mode.equals("group")) box.addView(name, Ui.margin(this, Ui.fill(), 12, 10, 12, 0));
-        search = Ui.input(this, "搜索同学（默认显示你关注的人）", false);
+        search = Ui.search(this, "搜索同学（默认显示关注的人）");
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
@@ -79,7 +79,7 @@ public class PickUsersActivity extends BaseActivity {
             c.setChecked(chosen.containsKey(n));
             c.setClickable(false);
             c.setFocusable(false);
-            list.addView(Ui.cell(this, Ui.avatar(this, n, av, 40), n, null, mode.equals("chat") ? null : c, new View.OnClickListener() {
+            Ui.add(list, Ui.cell(this, Ui.avatar(this, n, av, 40), n, null, mode.equals("chat") ? null : c, new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     if (mode.equals("chat")) { openChat(n); finish(); return; }
                     if (chosen.remove(n) == null) chosen.put(n, av);
@@ -89,6 +89,7 @@ public class PickUsersActivity extends BaseActivity {
             }));
         }
         if (list.getChildCount() == 0) list.addView(Ui.empty(this, "没有找到同学，试试搜索名字"));
+        Fonts.apply(list);
     }
 
     private void done(String name) {

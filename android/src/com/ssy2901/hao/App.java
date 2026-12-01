@@ -65,6 +65,11 @@ public class App extends Application {
 
     public String user() { return prefs.getString("user", ""); }
     public String token() { return prefs.getString("token", ""); }
+    /** 和网页版 shared/auth.js 的 isAdmin 一致；真正的权限由后端按登录令牌判断 */
+    public boolean isAdmin() {
+        String u = user().trim().toLowerCase(java.util.Locale.ROOT);
+        return u.equals("admin") || u.equals("root");
+    }
     public boolean loggedIn() { return user().length() > 0 && token().length() > 0; }
 
     public void signIn(String user, String token) {

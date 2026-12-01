@@ -6,6 +6,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -33,7 +34,7 @@ class ForumPage extends MainActivity.Page {
     ForumPage(final MainActivity a) {
         super(a);
         LinearLayout box = Ui.col(a);
-        search = Ui.input(a, "搜索帖子", false);
+        search = Ui.search(a, "搜索帖子");
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         search.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int id, KeyEvent e) {
@@ -41,29 +42,33 @@ class ForumPage extends MainActivity.Page {
                 return true;
             }
         });
-        box.addView(search, Ui.margin(a, Ui.fill(), 12, 8, 12, 2));
+        box.addView(search, Ui.margin(a, Ui.fill(), 12, 10, 12, 6));
         LinearLayout bar = Ui.row(a);
-        sortButton = Ui.link(a, "", new View.OnClickListener() {
+        bar.setPadding(Ui.dp(a, 9), 0, Ui.dp(a, 9), Ui.dp(a, 4));
+        sortButton = Ui.chip(a, "", false, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Ui.menu(a, "排序", Arrays.asList(SORT_NAMES), new Ui.Pick() {
                     @Override public void pick(int w) { sort = w; refresh(); }
                 });
             }
         });
-        topicButton = Ui.link(a, "全部话题 ▾", new View.OnClickListener() {
+        topicButton = Ui.chip(a, "全部话题 ▾", false, new View.OnClickListener() {
             @Override public void onClick(View v) { topics(); }
         });
-        feedButton = Ui.link(a, "", new View.OnClickListener() {
+        feedButton = Ui.chip(a, "只看关注", false, new View.OnClickListener() {
             @Override public void onClick(View v) { following = !following; refresh(); }
         });
-        TextView more = Ui.link(a, "问卷 / 网页版 ↗", new View.OnClickListener() {
-            @Override public void onClick(View v) { Ui.web(a, "forum/#/surveys"); }
+        TextView surveys = Ui.chip(a, "问卷", false, new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.page(a, "forum/#/surveys", "问卷"); }
         });
-        for (TextView t : new TextView[]{sortButton, topicButton, feedButton, more}) {
-            t.setGravity(Gravity.CENTER);
-            bar.addView(Ui.one(t), Ui.grow());
-        }
-        box.addView(bar, Ui.fill());
+        TextView full = Ui.chip(a, "完整论坛", false, new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.page(a, "forum/", "论坛"); }
+        });
+        for (TextView t : new TextView[]{sortButton, topicButton, feedButton, surveys, full}) bar.addView(t, Ui.margin(a, Ui.wrap(), 3, 0, 3, 0));
+        HorizontalScrollView chips = new HorizontalScrollView(a);
+        chips.setHorizontalScrollBarEnabled(false);
+        chips.addView(bar);
+        box.addView(chips, Ui.fill());
         list = Ui.col(a);
         box.addView(list, Ui.fill());
         scroll = Ui.scroll(a, box);
@@ -93,7 +98,8 @@ class ForumPage extends MainActivity.Page {
     @Override void refresh() {
         ++seq;
         sortButton.setText(SORT_NAMES[sort] + " ▾");
-        feedButton.setText(following ? "只看关注 ✓" : "只看关注");
+        Ui.paintChip(feedButton, following);
+        Ui.paintChip(topicButton, topic > 0);
         if (list.getChildCount() == 0) list.addView(Ui.empty(a, "加载中…"));
         load(seq, 0);
     }
@@ -106,8 +112,8 @@ class ForumPage extends MainActivity.Page {
                 if (offset == 0) list.removeAllViews();
                 if (!r.ok()) { list.addView(Ui.empty(a, App.error(r))); return; }
                 JSONArray pinned = offset == 0 ? r.body.optJSONArray("pinned") : null, posts = r.body.optJSONArray("posts");
-                for (int i = 0; pinned != null && i < pinned.length(); i++) list.addView(item(pinned.optJSONObject(i), true));
-                for (int i = 0; i < posts.length(); i++) list.addView(item(posts.optJSONObject(i), false));
+                for (int i = 0; pinned != null && i < pinned.length(); i++) Ui.add(list, item(pinned.optJSONObject(i), true));
+                for (int i = 0; i < posts.length(); i++) Ui.add(list, item(posts.optJSONObject(i), false));
                 if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有帖子"));
                 if (r.body.optBoolean("hasMore")) {
                     final int next = offset + posts.length();
@@ -123,9 +129,10 @@ class ForumPage extends MainActivity.Page {
 
     private View item(final JSONObject p, boolean pinned) {
         String sub = p.optString("snippet").replace('\n', ' ') + "\n" + p.optString("author") + " · " + Ui.when(p.optLong("last_at"))
-                + " · ♥ " + p.optInt("like_count") + " · 💬 " + p.optInt("reply_count") + (p.optBoolean("has_poll") ? " · 投票" : "");
-        return Ui.cell(a, Ui.avatar(a, p.optString("author"), p.optString("av"), 40), (pinned ? "📌 " : "") + p.optString("title"), sub, null, new View.OnClickListener() {
-            @Override public void onClick(View v) { a.startActivity(new Intent(a, PostActivity.class).putExtra("id", p.optLong("id"))); }
-        });
+                + " · 赞 " + p.optInt("like_count") + " · 评论 " + p.optInt("reply_count") + (p.optBoolean("has_poll") ? " · 投票" : "");
+        return Ui.cell(a, Ui.avatar(a, p.optString("author"), p.optString("av"), 40), p.optString("title"), sub,
+                pinned ? Ui.glyph(a, R.drawable.i_push_pin, Ui.blue(a), 18) : null, new View.OnClickListener() {
+                    @Override public void onClick(View v) { a.startActivity(new Intent(a, PostActivity.class).putExtra("id", p.optLong("id"))); }
+                });
     }
 }

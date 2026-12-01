@@ -33,7 +33,10 @@ public class PostActivity extends BaseActivity {
         id = getIntent().getLongExtra("id", 0);
         if (!app.loggedIn() || id <= 0) { finish(); return; }
         title("帖子");
-        action("刷新", "刷新", new View.OnClickListener() {
+        action(R.drawable.i_open_in_new, "完整页面", new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.page(PostActivity.this, "forum/#/p/" + id, "帖子"); }
+        });
+        action(R.drawable.i_refresh, "刷新", new View.OnClickListener() {
             @Override public void onClick(View v) { load(false); }
         });
         LinearLayout page = Ui.col(this);
@@ -44,7 +47,7 @@ public class PostActivity extends BaseActivity {
         page.addView(Ui.divider(this));
 
         replyBar = Ui.col(this);
-        replyBar.setBackgroundColor(Ui.card(this));
+        replyBar.setBackgroundColor(Skin.of(this).nav);
         Ui.pad(replyBar, 8, 6);
         replyTo = Ui.link(this, "", new View.OnClickListener() {
             @Override public void onClick(View v) { target(0, null); }
@@ -55,10 +58,15 @@ public class PostActivity extends BaseActivity {
         input = Ui.input(this, "写评论", true);
         input.setMaxLines(5);
         input.setText(app.prefs.getString(draftKey(), ""));
+        r.setGravity(Gravity.BOTTOM);
         r.addView(input, Ui.grow());
-        r.addView(Ui.button(this, "发送", true, new View.OnClickListener() {
+        Skin skin = Skin.of(this);
+        int radius = Ui.dp(this, skin.paper() ? 2 : 23);
+        ImageView sendButton = Ui.iconButton(this, R.drawable.i_send, skin.onPrimary, "发送", null);
+        Ui.clickable(sendButton, Ui.round(skin.primary, radius), radius, new View.OnClickListener() {
             @Override public void onClick(View v) { send(); }
-        }), Ui.margin(this, Ui.wrap(), 8, 0, 0, 0));
+        });
+        r.addView(sendButton, Ui.margin(this, Ui.size(this, 46, 46), 8, 0, 0, 0));
         replyBar.addView(r, Ui.fill());
         replyBar.setVisibility(View.GONE);
         page.addView(replyBar, Ui.fill());
@@ -162,10 +170,8 @@ public class PostActivity extends BaseActivity {
         replyBar.setVisibility(View.VISIBLE);
 
         LinearLayout head = Ui.col(this);
-        head.setBackgroundColor(Ui.card(this));
-        Ui.pad(head, 14, 12);
-        TextView h = Ui.title(this, p.optString("title"));
-        h.setTextSize(20);
+        Ui.pad(head, 16, 14);
+        TextView h = Ui.headline(this, p.optString("title"), 21);
         h.setTextIsSelectable(true);
         head.addView(h);
         head.addView(byline(p.optString("author"), p.optString("av"),
@@ -179,18 +185,13 @@ public class PostActivity extends BaseActivity {
 
         LinearLayout acts = Ui.row(this);
         final boolean liked = p.optBoolean("liked"), marked = p.optBoolean("marked");
-        TextView like = Ui.link(this, (liked ? "♥ " : "♡ ") + p.optInt("like_count"), new View.OnClickListener() {
+        acts.addView(Ui.action(this, liked ? R.drawable.i_favorite : R.drawable.i_favorite_o, "赞 " + p.optInt("like_count"), liked ? Ui.red(this) : Ui.soft(this), new View.OnClickListener() {
             @Override public void onClick(View v) { act("/api/forum/like", App.json("post_id", id)); }
-        });
-        if (liked) like.setTextColor(Ui.red(this));
-        acts.addView(like, Ui.grow());
-        acts.addView(Ui.link(this, (marked ? "★ 已收藏 " : "☆ 收藏 ") + p.optInt("mark_count"), new View.OnClickListener() {
+        }), Ui.grow());
+        acts.addView(Ui.action(this, marked ? R.drawable.i_star : R.drawable.i_star_o, (marked ? "已收藏 " : "收藏 ") + p.optInt("mark_count"), marked ? Ui.blue(this) : Ui.soft(this), new View.OnClickListener() {
             @Override public void onClick(View v) { act("/api/forum/bookmark", App.json("post_id", id, "on", !marked)); }
         }), Ui.grow());
-        acts.addView(Ui.link(this, "网页版 ↗", new View.OnClickListener() {
-            @Override public void onClick(View v) { Ui.web(PostActivity.this, "forum/#/p/" + id); }
-        }), Ui.grow());
-        if (p.optBoolean("can_manage")) acts.addView(Ui.link(this, "删除", new View.OnClickListener() {
+        if (p.optBoolean("can_manage")) acts.addView(Ui.action(this, R.drawable.i_delete_outline, "删除", Ui.soft(this), new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Ui.confirm(PostActivity.this, "删除帖子", "帖子和全部评论会一起删除，无法恢复。", new Runnable() {
                     @Override public void run() {
@@ -201,18 +202,16 @@ public class PostActivity extends BaseActivity {
                 });
             }
         }), Ui.grow());
-        head.addView(acts, Ui.margin(this, Ui.fill(), 0, 8, 0, 0));
-        box.addView(head, Ui.fill());
-        box.addView(Ui.divider(this));
+        head.addView(acts, Ui.margin(this, Ui.fill(), 0, 10, 0, 0));
+        box.addView(Ui.card(this, head));
 
         JSONArray rs = data.optJSONArray("replies");
         int n = rs == null ? 0 : rs.length();
-        TextView count = Ui.soft(this, n > 0 ? "评论 " + n : "还没有评论");
-        Ui.pad(count, 14, 9);
-        box.addView(count);
+        box.addView(Ui.section(this, n > 0 ? "评论 " + n : "还没有评论"));
         for (int i = 0; i < n; i++) box.addView(reply(rs.optJSONObject(i), me, admin), Ui.fill());
         // 按楼层排：子评论跟在父评论后面
         if (n > 1) reorder(rs, n);
+        Fonts.apply(box);
     }
 
     private void reorder(JSONArray rs, int n) {
@@ -257,17 +256,17 @@ public class PostActivity extends BaseActivity {
                 Images.drive(img, a.optString("id"));
                 into.addView(img, Ui.margin(this, new LinearLayout.LayoutParams(-1, Ui.dp(this, 220)), 0, 8, 0, 0));
             } else {
-                into.addView(Ui.link(this, "📎 " + a.optString("name") + "（在网页版下载）", new View.OnClickListener() {
-                    @Override public void onClick(View v) { Ui.web(PostActivity.this, "forum/#/p/" + id); }
-                }));
+                TextView file = Ui.link(this, a.optString("name") + "（打开下载）", new View.OnClickListener() {
+                    @Override public void onClick(View v) { Ui.page(PostActivity.this, "forum/#/p/" + id, "帖子附件"); }
+                });
+                Ui.leading(file, R.drawable.i_attach_file, Ui.soft(this), 16);
+                into.addView(file);
             }
         }
     }
 
     private View poll(final JSONObject p) {
-        LinearLayout c = Ui.col(this);
-        c.setBackground(Ui.round(Ui.bg(this), Ui.dp(this, 10)));
-        Ui.pad(c, 12, 10);
+        LinearLayout c = Ui.inset(this);
         final boolean multi = p.optBoolean("multi"), closed = p.optBoolean("closed");
         JSONArray options = p.optJSONArray("options"), counts = p.optJSONArray("counts"), mine = p.optJSONArray("mine"), names = p.optJSONArray("names");
         final boolean voted = mine != null && mine.length() > 0;
@@ -342,7 +341,7 @@ public class PostActivity extends BaseActivity {
         final String who = k.optString("author"), text = k.optString("body");
         final boolean deleted = k.optBoolean("deleted");
         LinearLayout outer = Ui.col(this);
-        outer.setBackgroundColor(Ui.card(this));
+        if (Skin.of(this).paper()) outer.setBackgroundColor(Ui.card(this));
         LinearLayout c = Ui.col(this);
         int depth = Math.max(0, Math.min(2, k.optInt("depth", 1) - 1));
         c.setPadding(Ui.dp(this, 14 + depth * 28), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 4));
@@ -357,11 +356,9 @@ public class PostActivity extends BaseActivity {
             acts.setGravity(Gravity.END);
             final boolean liked = k.optBoolean("liked");
             int likes = k.optInt("like_count");
-            TextView like = Ui.link(this, (liked ? "♥ " : "♡ ") + (likes > 0 ? String.valueOf(likes) : "赞"), new View.OnClickListener() {
+            acts.addView(Ui.action(this, liked ? R.drawable.i_favorite : R.drawable.i_favorite_o, likes > 0 ? String.valueOf(likes) : "赞", liked ? Ui.red(this) : Ui.soft(this), new View.OnClickListener() {
                 @Override public void onClick(View v) { act("/api/forum/reply_like", App.json("id", rid)); }
-            });
-            if (liked) like.setTextColor(Ui.red(this));
-            acts.addView(like);
+            }));
             acts.addView(Ui.link(this, "回复", new View.OnClickListener() {
                 @Override public void onClick(View v) { target(rid, who); }
             }), Ui.margin(this, Ui.wrap(), 14, 0, 0, 0));

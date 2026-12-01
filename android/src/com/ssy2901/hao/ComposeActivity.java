@@ -4,10 +4,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -45,11 +43,11 @@ public class ComposeActivity extends BaseActivity {
             box.addView(head, Ui.margin(this, Ui.fill(), 0, 0, 0, 10));
         }
         box.addView(body, Ui.fill());
-        final Spinner vis = new Spinner(this);
+        final int[] vis = {0};
         final TextView picked = Ui.soft(this, "");
         if (!forum) {
             LinearLayout r = Ui.row(this);
-            r.addView(Ui.button(this, "🖼️ 添加图片", false, new View.OnClickListener() {
+            TextView add = Ui.button(this, "添加图片", false, new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     pickImages(true, new PickImages() {
                         @Override public void picked(List<Uri> uris) {
@@ -58,16 +56,18 @@ public class ComposeActivity extends BaseActivity {
                         }
                     });
                 }
-            }));
+            });
+            Ui.leading(add, R.drawable.i_add_photo_alternate, Ui.blue(this), 20);
+            r.addView(add);
             r.addView(picked, Ui.margin(this, Ui.grow(), 10, 0, 0, 0));
             r.addView(Ui.link(this, "清除图片", new View.OnClickListener() {
                 @Override public void onClick(View v) { images.clear(); uploaded.clear(); picked.setText(""); }
             }));
             box.addView(r, Ui.margin(this, Ui.fill(), 0, 10, 0, 6));
-            ArrayAdapter<String> ad = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, new String[]{"所有同学可见", "仅好友（互相关注）", "仅自己"});
-            ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            vis.setAdapter(ad);
-            box.addView(vis, Ui.fill());
+            box.addView(Ui.soft(this, "谁可以看（好友 = 互相关注）"), Ui.margin(this, Ui.fill(), 0, 8, 0, 6));
+            box.addView(new Ui.Segments(this, new String[]{"所有同学", "仅好友", "仅自己"}, 0, new Ui.Pick() {
+                @Override public void pick(int w) { vis[0] = w; }
+            }).view, Ui.fill());
         }
         final android.content.SharedPreferences.Editor ed = app.prefs.edit();
         keep = new Runnable() {
@@ -76,7 +76,7 @@ public class ComposeActivity extends BaseActivity {
             }
         };
         every(2000, keep);
-        action("发布", "发布", new View.OnClickListener() {
+        action("发布", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 final String text = body.getText().toString().trim(), t = head.getText().toString().trim();
                 if (forum && (t.length() == 0 || text.length() == 0)) { Ui.toast("标题和正文都不能为空"); return; }
@@ -85,7 +85,7 @@ public class ComposeActivity extends BaseActivity {
                 busy = true;
                 keep.run();
                 if (!images.isEmpty()) Ui.toast("图片上传中…");
-                final String visibility = VIS[Math.max(0, vis.getSelectedItemPosition())];
+                final String visibility = VIS[vis[0]];
                 final List<Uri> toSend = new ArrayList<Uri>(images);
                 app.pool.execute(new Runnable() {
                     @Override public void run() {

@@ -15,6 +15,7 @@ import java.util.Set;
 
 /** 后端请求（纯 Java + org.json，阻塞调用）。连不上时按 ServerSelector 换线路。 */
 public final class Net {
+    static final java.nio.charset.Charset UTF8 = java.nio.charset.Charset.forName("UTF-8");
 
     /** 一次请求的结果。status = 0 表示网络错误 */
     public static final class Res {

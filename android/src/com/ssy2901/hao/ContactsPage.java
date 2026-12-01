@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,7 +17,7 @@ class ContactsPage extends MainActivity.Page {
     private final ScrollView scroll;
     private final LinearLayout list;
     private final EditText search;
-    private final TextView[] tabs = new TextView[3];
+    private final Ui.Segments tabs;
     private int kind;
     private int seq;
     private final Runnable searchNow = new Runnable() {
@@ -28,7 +27,7 @@ class ContactsPage extends MainActivity.Page {
     ContactsPage(final MainActivity a) {
         super(a);
         LinearLayout box = Ui.col(a);
-        search = Ui.input(a, "搜索同学", false);
+        search = Ui.search(a, "搜索同学");
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
@@ -38,18 +37,10 @@ class ContactsPage extends MainActivity.Page {
             }
         });
         box.addView(search, Ui.margin(a, Ui.fill(), 12, 8, 12, 4));
-        LinearLayout bar = Ui.row(a);
-        String[] names = {"关注", "粉丝", "群聊"};
-        for (int i = 0; i < 3; i++) {
-            final int n = i;
-            tabs[i] = Ui.link(a, names[i], new View.OnClickListener() {
-                @Override public void onClick(View v) { kind = n; search.setText(""); refresh(); }
-            });
-            tabs[i].setGravity(Gravity.CENTER);
-            tabs[i].setTextSize(15);
-            bar.addView(tabs[i], Ui.grow());
-        }
-        box.addView(bar, Ui.fill());
+        tabs = new Ui.Segments(a, new String[]{"关注", "粉丝", "群聊"}, 0, new Ui.Pick() {
+            @Override public void pick(int n) { kind = n; search.setText(""); refresh(); }
+        });
+        box.addView(tabs.view, Ui.margin(a, Ui.fill(), 9, 4, 9, 6));
         list = Ui.col(a);
         box.addView(list, Ui.fill());
         scroll = Ui.scroll(a, box);
@@ -60,10 +51,7 @@ class ContactsPage extends MainActivity.Page {
     @Override void refresh() {
         final int n = ++seq;
         final String q = search.getText().toString().trim();
-        for (int i = 0; i < 3; i++) {
-            tabs[i].setTextColor(i == kind && q.length() == 0 ? Ui.blue(a) : Ui.soft(a));
-            tabs[i].getPaint().setFakeBoldText(i == kind && q.length() == 0);
-        }
+        tabs.select(q.length() == 0 ? kind : -1);
         list.removeAllViews();
         list.addView(Ui.empty(a, "加载中…"));
         if (q.length() == 0 && kind == 2) {
@@ -75,7 +63,7 @@ class ContactsPage extends MainActivity.Page {
                     JSONArray g = r.body.optJSONArray("groups");
                     for (int i = 0; i < g.length(); i++) {
                         final JSONObject o = g.optJSONObject(i);
-                        list.addView(Ui.cell(a, Ui.icon(a, "👥"), o.optString("name"), o.optInt("members") + " 人", null, new View.OnClickListener() {
+                        Ui.add(list, Ui.cell(a, Ui.icon(a, R.drawable.i_group), o.optString("name"), o.optInt("members") + " 人", null, new View.OnClickListener() {
                             @Override public void onClick(View v) { a.openGroup(o.optLong("id")); }
                         }));
                     }
@@ -97,7 +85,7 @@ class ContactsPage extends MainActivity.Page {
                 JSONArray u = r.body.optJSONArray("users");
                 for (int i = 0; u != null && i < u.length(); i++) {
                     final String name = u.optJSONObject(i).optString("username");
-                    list.addView(Ui.cell(a, Ui.avatar(a, name, u.optJSONObject(i).optString("av"), 40), name, null, null, new View.OnClickListener() {
+                    Ui.add(list, Ui.cell(a, Ui.avatar(a, name, u.optJSONObject(i).optString("av"), 40), name, null, null, new View.OnClickListener() {
                         @Override public void onClick(View v) { a.openUser(name); }
                     }));
                 }

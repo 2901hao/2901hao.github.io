@@ -8,8 +8,9 @@ ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar
 KEY_ALIAS=${KEY_ALIAS:-ssy2901}
 [ -n "$KEYSTORE" ] && [ -n "$KS_PASS" ] || { echo "请设置 KEYSTORE 和 KS_PASS"; exit 1; }
 OUT=build; rm -rf $OUT; mkdir -p $OUT/gen $OUT/classes $OUT/res
+python3 -I tools/web.py
 aapt2 compile --dir res -o $OUT/res/res.zip
-aapt2 link -o $OUT/base.apk -I "$ANDROID_JAR" --manifest AndroidManifest.xml --java $OUT/gen $OUT/res/res.zip
+aapt2 link -o $OUT/base.apk -I "$ANDROID_JAR" -A assets --manifest AndroidManifest.xml --java $OUT/gen $OUT/res/res.zip
 # 编译目标是 Java 8 字节码；dx 不支持 lambda，代码里请用匿名类
 javac -encoding utf-8 -source 8 -target 8 -nowarn -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" -d $OUT/classes $(find src $OUT/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=24 --output=$OUT/classes.dex $OUT/classes

@@ -18,7 +18,7 @@ public class ServerActivity extends BaseActivity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         title("服务器线路");
-        action("测速", "重新测速", new View.OnClickListener() {
+        action(R.drawable.i_refresh, "重新测速", new View.OnClickListener() {
             @Override public void onClick(View v) { measure(true); }
         });
         list = Ui.col(this);
@@ -63,10 +63,10 @@ public class ServerActivity extends BaseActivity {
         list.removeAllViews();
         final ServerSelector s = app.net.servers();
         final String manual = s.manual(), current = s.peek();
-        list.addView(Ui.cell(this, mark(manual == null), "自动选择（推荐）",
+        Ui.add(list, Ui.cell(this, mark(manual == null), "自动选择（推荐）",
                 "按顺序优先使用又通又快的线路，连不上时自动切换", null, new View.OnClickListener() {
                     @Override public void onClick(View v) { s.setManual(null); measure(true); }
-                }), Ui.fill());
+                }));
         for (int i = 0; i < bases.size(); i++) {
             final String base = bases.get(i);
             String host = base.replaceFirst("^https://", "").replaceFirst("/.*$", "");
@@ -74,9 +74,9 @@ public class ServerActivity extends BaseActivity {
             long ms = delay[i];
             TextView t = Ui.text(this, ms == -2 ? "测速中…" : ms < 0 ? "连不上" : ms + " ms", 13,
                     ms == -2 ? Ui.soft(this) : ms < 0 ? Ui.red(this) : Ui.blue(this));
-            list.addView(Ui.cell(this, mark(base.equals(manual)), name + (base.equals(current) ? "  · 使用中" : ""), host, t, new View.OnClickListener() {
+            Ui.add(list, Ui.cell(this, mark(base.equals(manual)), name + (base.equals(current) ? "  · 使用中" : ""), host, t, new View.OnClickListener() {
                 @Override public void onClick(View v) { s.setManual(base); draw(bases); }
-            }), Ui.fill());
+            }));
         }
         TextView tip = Ui.soft(this, "地址列表从网站自动更新。手动固定某条线路后，它连不上时不会自动切换。");
         Ui.pad(tip, 14, 12);
@@ -84,6 +84,6 @@ public class ServerActivity extends BaseActivity {
     }
 
     private View mark(boolean on) {
-        return Ui.icon(this, on ? "✅" : "⚪");
+        return Ui.glyph(this, on ? R.drawable.i_check_circle : R.drawable.i_radio_button_unchecked, on ? Ui.blue(this) : Ui.soft(this), 24);
     }
 }

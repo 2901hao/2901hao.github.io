@@ -1,6 +1,8 @@
 package com.ssy2901.hao;
 
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -52,7 +54,7 @@ public class ChatActivity extends BaseActivity {
         key = group > 0 ? "g:" + group : "u:" + peer;
         title(group > 0 ? "群聊" : peer);
         clearActions();
-        action("⋯", "更多", new View.OnClickListener() {
+        action(R.drawable.i_more_vert, "更多", new View.OnClickListener() {
             @Override public void onClick(View v) { more(); }
         });
         LinearLayout box = Ui.col(this);
@@ -64,7 +66,7 @@ public class ChatActivity extends BaseActivity {
         older.setVisibility(View.GONE);
         history.addView(older, Ui.fill());
         list = Ui.col(this);
-        Ui.pad(list, 10, 8);
+        Ui.pad(list, 12, 8);
         list.addView(Ui.empty(this, "加载中…"));
         history.addView(list, Ui.fill());
         scroll = new ScrollView(this);
@@ -76,21 +78,22 @@ public class ChatActivity extends BaseActivity {
             }
         });
         box.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        box.addView(Ui.divider(this));
 
+        final Skin skin = Skin.of(this);
+        if (!skin.material()) box.addView(Ui.divider(this));
         LinearLayout composer = Ui.row(this);
-        composer.setBackgroundColor(Ui.card(this));
-        Ui.pad(composer, 6, 6);
+        composer.setGravity(Gravity.BOTTOM);
+        composer.setBackgroundColor(skin.material() ? skin.bg : skin.nav);
+        Ui.pad(composer, 4, 6);
         final GridLayout emoji = new GridLayout(this);
         final ScrollView emojiScroll = new ScrollView(this);
-        TextView face = Ui.text(this, "😊", 22, Ui.ink(this));
-        Ui.pad(face, 8, 6);
-        face.setContentDescription("表情");
-        face.setOnClickListener(new View.OnClickListener() {
+        composer.addView(Ui.iconButton(this, R.drawable.i_mood, skin.soft, "表情", new View.OnClickListener() {
             @Override public void onClick(View v) { emojiScroll.setVisibility(emojiScroll.getVisibility() == View.GONE ? View.VISIBLE : View.GONE); }
-        });
-        composer.addView(face);
+        }));
         input = Ui.input(this, "输入消息", true);
+        if (!skin.paper()) input.setBackground(Ui.round(skin.material() ? skin.bgAlt : skin.card, Ui.dp(this, 23)));
+        input.setMinHeight(Ui.dp(this, 46));
+        input.setGravity(Gravity.CENTER_VERTICAL);
         input.setMaxLines(5);
         input.setText(app.prefs.getString("draft_" + app.user() + "_" + key, ""));
         input.addTextChangedListener(new TextWatcher() {
@@ -99,25 +102,23 @@ public class ChatActivity extends BaseActivity {
             @Override public void afterTextChanged(Editable e) { app.prefs.edit().putString("draft_" + app.user() + "_" + key, e.toString()).apply(); }
         });
         composer.addView(input, Ui.grow());
-        TextView photo = Ui.text(this, "🖼️", 22, Ui.ink(this));
-        Ui.pad(photo, 8, 6);
-        photo.setContentDescription("发图片");
-        photo.setOnClickListener(new View.OnClickListener() {
+        composer.addView(Ui.iconButton(this, R.drawable.i_image, skin.soft, "发图片", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 pickImages(false, new PickImages() {
                     @Override public void picked(List<Uri> uris) { send("", uris.get(0)); }
                 });
             }
-        });
-        composer.addView(photo);
-        composer.addView(Ui.button(this, "发送", true, new View.OnClickListener() {
+        }));
+        ImageView sendButton = Ui.iconButton(this, R.drawable.i_send, skin.onPrimary, "发送", null);
+        Ui.clickable(sendButton, Ui.round(skin.primary, Ui.dp(this, skin.paper() ? 2 : 23)), Ui.dp(this, skin.paper() ? 2 : 23), new View.OnClickListener() {
             @Override public void onClick(View v) {
                 String t = input.getText().toString().trim();
                 if (t.length() == 0) return;
                 if (t.codePointCount(0, t.length()) > 500) { Ui.toast("消息最多 500 字"); return; }
                 send(t, null);
             }
-        }));
+        });
+        composer.addView(sendButton);
         box.addView(composer, Ui.fill());
         emoji.setColumnCount(8);
         int cell = getResources().getDisplayMetrics().widthPixels / 8;
@@ -133,7 +134,7 @@ public class ChatActivity extends BaseActivity {
             emoji.addView(t, new android.view.ViewGroup.LayoutParams(cell, Ui.dp(this, 44)));
         }
         emojiScroll.addView(emoji);
-        emojiScroll.setBackgroundColor(Ui.card(this));
+        emojiScroll.setBackgroundColor(skin.material() ? skin.bg : skin.nav);
         emojiScroll.setVisibility(View.GONE);
         box.addView(emojiScroll, new LinearLayout.LayoutParams(-1, Ui.dp(this, 180)));
         show(box);
@@ -260,6 +261,7 @@ public class ChatActivity extends BaseActivity {
         long last = 0;
         final String me = app.user();
         int maxBubble = getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 120);
+        Skin skin = Skin.of(this);
         for (Map.Entry<Long, JSONObject> e : msgs.entrySet()) {
             final long id = e.getKey();
             final JSONObject m = e.getValue();
@@ -279,9 +281,10 @@ public class ChatActivity extends BaseActivity {
             if (group > 0 && !mine) col.addView(Ui.text(this, sender, 12, Ui.soft(this)));
             if (body.length() > 0) {
                 TextView b = Ui.text(this, body, 16, Ui.ink(this));
+                b.setTextColor(mine ? skin.mineFg : skin.ink);
                 b.setMaxWidth(maxBubble);
-                Ui.pad(b, 12, 8);
-                b.setBackground(Ui.round(mine ? Ui.mine(this) : Ui.card(this), Ui.dp(this, 12)));
+                Ui.pad(b, 14, 9);
+                b.setBackground(bubble(skin, mine));
                 b.setOnLongClickListener(actions);
                 col.addView(b, Ui.wrap());
             }
@@ -295,9 +298,13 @@ public class ChatActivity extends BaseActivity {
                     img.setOnLongClickListener(actions);
                     col.addView(img, Ui.margin(this, Ui.size(this, 180, 180), 0, 2, 0, 0));
                 } else {
-                    col.addView(Ui.link(this, "📎 " + a.optString("name") + "（在网页版下载）", new View.OnClickListener() {
-                        @Override public void onClick(View v) { Ui.web(ChatActivity.this, "forum/#/dm/" + Uri.encode(peer)); }
-                    }));
+                    TextView file = Ui.link(this, a.optString("name") + (group > 0 ? "" : "（打开下载）"), new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            if (group == 0) Ui.page(ChatActivity.this, "forum/#/dm/" + Uri.encode(peer), "私信附件");
+                        }
+                    });
+                    Ui.leading(file, R.drawable.i_attach_file, Ui.soft(this), 16);
+                    col.addView(file);
                 }
             }
             if (group == 0 && mine && id <= peerRead) col.addView(Ui.text(this, "已读", 11, Ui.soft(this)));
@@ -317,6 +324,15 @@ public class ChatActivity extends BaseActivity {
             list.addView(line, Ui.margin(this, Ui.fill(), 0, 0, 0, 10));
         }
         if (list.getChildCount() == 0) list.addView(Ui.empty(this, "还没有消息，打个招呼吧"));
+    }
+
+    /** 气泡：靠头像一侧的上角收小（纸白风统一方角带细线） */
+    private Drawable bubble(Skin s, boolean mine) {
+        int r = Ui.dp(this, s.bubbleRadius), small = Ui.dp(this, s.paper() ? 2 : 4);
+        GradientDrawable g = Ui.round(mine ? s.mine : s.their, r);
+        g.setCornerRadii(new float[]{mine ? r : small, mine ? r : small, mine ? small : r, mine ? small : r, r, r, r, r});
+        if (s.paper() || (!mine && s.material() && !s.dark)) g.setStroke(1, s.line);
+        return g;
     }
 
     private void messageMenu(final long id, final JSONObject m, boolean mine, final String body) {
