@@ -138,6 +138,10 @@ class MePage extends MainActivity.Page {
             @Override public void onClick(View v) { password(); }
         });
 
+        row(R.drawable.i_history, "活动记录", "注册、登录、浏览、关闭的记录", new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, ActivityLogActivity.class)); }
+        });
+
         header("功能");
         row(R.drawable.i_star_o, "我的收藏", null, page("forum/#/marks", "我的收藏"));
         row(R.drawable.i_folder, "网盘", null, page("forum/#/drive", "网盘"));

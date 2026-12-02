@@ -25,6 +25,10 @@
     'me.admin': ['管理（仅 admin / root）', '管理（僅 admin / root）', 'Admin (admin / root only)'], 'me.adminPanel': ['管理后台', '管理後台', 'Admin panel'], 'me.adminPanel.sub': ['用户、版主和密码管理', '使用者、版主和密碼管理', 'Users, moderators and passwords'], 'me.logins': ['登录记录', '登入紀錄', 'Login records'], 'me.logins.sub': ['全部账号的登录记录和风险提醒', '全部帳號的登入紀錄和風險提醒', 'All accounts, with risk alerts'], 'me.reports': ['举报处理', '檢舉處理', 'Reports'], 'me.reports.sub': ['同学提交的举报', '同學提交的檢舉', 'Submitted by classmates'],
     'me.sec.profile': ['资料', '資料', 'Profile'], 'me.sec.features': ['功能', '功能', 'Features'], 'me.sec.look': ['外观', '外觀', 'Appearance'], 'me.sec.notify': ['通知', '通知', 'Notifications'], 'me.sec.app': ['应用', '應用', 'App'], 'me.surveys': ['问卷', '問卷', 'Surveys'], 'me.profileHint': ['点这里查看个人主页', '點這裡查看個人主頁', 'View profile'],
     'th.auto': ['跟随系统', '跟隨系統', 'System'], 'th.light': ['浅色', '淺色', 'Light'], 'th.dark': ['深色', '深色', 'Dark'],
+    'me.activity': ['活动记录', '活動紀錄', 'Activity log'], 'me.activity.sub': ['注册、登录、浏览、关闭的记录', '註冊、登入、瀏覽、關閉的紀錄', 'Sign-ups, logins, page views, closes'],
+    'act.hint': ['只保存在本机，最近 400 条', '只保存在本機，最近 400 筆', 'Stored on this device only (last 400)'], 'act.empty': ['还没有记录', '尚無紀錄', 'Nothing yet'], 'act.clear': ['清空记录', '清空紀錄', 'Clear log'], 'act.clearQ': ['清空后无法恢复。', '清空後無法復原。', 'This cannot be undone.'],
+    'act.k.open': ['打开页面', '開啟頁面', 'Opened'], 'act.k.view': ['浏览', '瀏覽', 'Viewed'], 'act.k.hide': ['切到后台 / 离开页面', '切到背景 / 離開頁面', 'Left / in background'], 'act.k.show': ['回到页面', '回到頁面', 'Came back'], 'act.k.close': ['关闭页面 / 关闭浏览器', '關閉頁面 / 關閉瀏覽器', 'Closed'], 'act.k.login': ['登录', '登入', 'Logged in'], 'act.k.loginFail': ['登录失败', '登入失敗', 'Login failed'], 'act.k.register': ['注册', '註冊', 'Registered'], 'act.k.registerFail': ['注册失败', '註冊失敗', 'Register failed'], 'act.k.logout': ['退出登录', '登出', 'Logged out'],
+    'act.a.home': ['主页', '首頁', 'Home'], 'act.a.app': ['手机版 App', '手機版 App', 'Mobile app'], 'act.a.music': ['音乐', '音樂', 'Music'], 'act.a.install': ['安装', '安裝', 'Install'], 'act.a.software': ['软件', '軟體', 'Software'],
     'time.now': ['刚刚', '剛剛', 'now'], 'time.yday': ['昨天', '昨天', 'Yesterday'],
   };
   window.AppText = function (key, p) {

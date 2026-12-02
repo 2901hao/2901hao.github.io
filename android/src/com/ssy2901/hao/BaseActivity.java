@@ -33,6 +33,7 @@ public abstract class BaseActivity extends Activity {
     private boolean resumed;
     private PickImages picking;
     private String stamp;
+    private static int started;
 
     /** 手动选了浅色 / 深色时，覆盖系统的深色模式设置 */
     @Override protected void attachBaseContext(Context base) {
@@ -168,7 +169,16 @@ public abstract class BaseActivity extends Activity {
             finish();
         }
         resumed = true;
+        if (app.loggedIn()) ActivityLog.add("open", getClass().getSimpleName().replace("Activity", "").replace("Main", "主页（聊天/论坛）"));
         if (ticker != null) { app.main.removeCallbacks(loop); app.main.postDelayed(loop, tickEvery); }
+    }
+    @Override protected void onStart() {
+        super.onStart();
+        if (started++ == 0 && App.get().loggedIn()) ActivityLog.add("show", "应用");
+    }
+    @Override protected void onStop() {
+        if (--started == 0 && !isChangingConfigurations() && App.get().loggedIn()) ActivityLog.add("hide", "应用");
+        super.onStop();
     }
     @Override protected void onPause() {
         resumed = false;

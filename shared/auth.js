@@ -425,5 +425,35 @@
 
   if (window.I18n) I18n.onChange(function () { render(); });   // 切换语言时重画顶栏账号区
 
+  /* ---------- 活动记录（只存在本机）：注册、登录、退出、打开/切换页面、切到后台、关闭 ---------- */
+  var Activity = (function () {
+    var KEY = 'activity', MAX = 400, last = null;
+    function read() { try { return JSON.parse(ls(KEY) || '[]'); } catch (e) { return []; } }
+    function add(kind, detail) {
+      var u = Auth.user() || '';
+      var e = { t: Date.now(), u: u, k: kind, p: detail || '' };
+      if (last && last.k === e.k && last.p === e.p && e.t - last.t < 800) return;
+      last = e;
+      var list = read(); list.push(e); if (list.length > MAX) list = list.slice(list.length - MAX);
+      lsSet(KEY, JSON.stringify(list));
+      try { if (window.App2901 && App2901.activity) App2901.activity(kind, e.p, e.u); } catch (x) {}
+    }
+    function where() {
+      var p = location.pathname.replace(/index\.html$/, ''), h = location.hash.replace(/^#/, '');
+      var area = /\/forum\//.test(p) ? 'forum' : /\/app\//.test(p) ? 'app' : /\/school\//.test(p) ? 'school' : /\/sports\//.test(p) ? 'sports' : /\/music\//.test(p) ? 'music' : /\/install\//.test(p) ? 'install' : /\/software\//.test(p) ? 'software' : 'home';
+      return area + (h ? '#' + h.slice(0, 60) : '');
+    }
+    add('open', where());
+    window.addEventListener('hashchange', function () { add('view', where()); });
+    document.addEventListener('visibilitychange', function () { add(document.hidden ? 'hide' : 'show', where()); });
+    window.addEventListener('pagehide', function () { add('close', where()); });
+    var l0 = Auth.login, r0 = Auth.register, o0 = Auth.logout;
+    Auth.login = function (u) { return l0.apply(Auth, arguments).then(function (d) { add(d && d.ok ? 'login' : 'loginFail', where()); return d; }); };
+    Auth.register = function (u) { return r0.apply(Auth, arguments).then(function (d) { add(d && d.ok ? 'register' : 'registerFail', where()); return d; }); };
+    Auth.logout = function () { add('logout', where()); return o0.apply(Auth, arguments); };
+    return { list: function (user) { return read().filter(function (e) { return !user || e.u === user || !e.u; }).reverse(); }, clear: function () { lsDel(KEY); }, log: add };
+  })();
+  window.Activity = Activity;
+
   window.Auth = Auth;
 })();

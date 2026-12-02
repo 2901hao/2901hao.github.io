@@ -80,6 +80,7 @@ public class LoginActivity extends BaseActivity {
                             @Override public void run() {
                                 busy = false;
                                 go.setAlpha(1f);
+                                ActivityLog.add(res.ok() ? (reg ? "register" : "login") : (reg ? "registerFail" : "loginFail"), "登录页", u);
                                 if (res.ok()) {
                                     app.signIn(res.body.optString("username"), res.body.optString("token"));
                                     app.social = null;

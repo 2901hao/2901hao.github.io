@@ -38,21 +38,21 @@ html[data-skin="paper"][data-theme="dark"]:root:not(.x) {
 html[data-skin="glass"]:root:not(.x) {
   --color-bg:#FFFDF6; --color-bg-alt:#FFF6E4; --color-card:#FFFFFF; --color-ink:#1B2A4A; --color-ink-soft:#5B6B8C; --color-line:#F0E6D2;
   --color-sky:#2D9CDB; --color-track:#FF6B5E; --color-grass:#3FB27F; --color-sun:#FDBA2D; --danger:#D9402F; --field-bg:rgba(255,255,255,.8);
-  --glass-bg:rgba(255,255,255,.55); --glass-border:rgba(255,255,255,.8); --glass-highlight:rgba(255,255,255,.9); --glass-shadow:0 12px 36px -16px rgba(27,42,74,.35);
+  --glass-bg:#FFFFFF; --glass-border:#F0E6D2; --glass-highlight:transparent; --glass-shadow:0 1px 3px rgba(27,42,74,.10);
   --blue:#2D9CDB; --red:#FF6B5E; --paper:#FFFDF6; --paper-2:#FFF6E4; --ink:#1B2A4A; --ink-soft:#5B6B8C; --line:#F0E6D2; --white-band:#FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   html[data-skin="glass"]:root:not([data-theme="light"]):not(.x) {
     --color-bg:#14192B; --color-bg-alt:#1C2340; --color-card:#202748; --color-ink:#F1F3FA; --color-ink-soft:#A7B0CC; --color-line:#313B63;
     --color-sky:#5CB6F5; --color-track:#FF8479; --color-grass:#5FCB9B; --color-sun:#FFCB57; --danger:#FF8A7A; --field-bg:rgba(20,25,43,.6);
-    --glass-bg:rgba(32,39,72,.55); --glass-border:rgba(255,255,255,.14); --glass-highlight:rgba(255,255,255,.1); --glass-shadow:0 12px 36px -16px rgba(0,0,0,.55);
+    --glass-bg:#202748; --glass-border:#313B63; --glass-highlight:transparent; --glass-shadow:0 1px 3px rgba(0,0,0,.4);
     --blue:#5CB6F5; --red:#FF8479; --paper:#14192B; --paper-2:#1C2340; --ink:#F1F3FA; --ink-soft:#A7B0CC; --line:#313B63; --white-band:#202748;
   }
 }
 html[data-skin="glass"][data-theme="dark"]:root:not(.x) {
   --color-bg:#14192B; --color-bg-alt:#1C2340; --color-card:#202748; --color-ink:#F1F3FA; --color-ink-soft:#A7B0CC; --color-line:#313B63;
   --color-sky:#5CB6F5; --color-track:#FF8479; --color-grass:#5FCB9B; --color-sun:#FFCB57; --danger:#FF8A7A; --field-bg:rgba(20,25,43,.6);
-  --glass-bg:rgba(32,39,72,.55); --glass-border:rgba(255,255,255,.14); --glass-highlight:rgba(255,255,255,.1); --glass-shadow:0 12px 36px -16px rgba(0,0,0,.55);
+  --glass-bg:#202748; --glass-border:#313B63; --glass-highlight:transparent; --glass-shadow:0 1px 3px rgba(0,0,0,.4);
   --blue:#5CB6F5; --red:#FF8479; --paper:#14192B; --paper-2:#1C2340; --ink:#F1F3FA; --ink-soft:#A7B0CC; --line:#313B63; --white-band:#202748;
 }
 
@@ -83,13 +83,13 @@ html[data-skin="glass"] body::before {
     radial-gradient(320px 320px at 2% 86%, color-mix(in srgb, #3FB27F 34%, transparent), transparent 70%),
     radial-gradient(260px 260px at 88% 98%, color-mix(in srgb, var(--red) 30%, transparent), transparent 70%);
 }
-html[data-skin="glass"] .pill { background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); font-weight: 500; }
-html[data-skin="glass"] .pill:hover { transform: translateY(-1px); border-color: var(--glass-border); }
+html[data-skin="glass"] .pill { background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); font-weight: 500; }
+html[data-skin="glass"] .pill:hover { border-color: var(--glass-border); }
 html[data-skin="glass"] h1, html[data-skin="glass"] .mark b, html[data-skin="glass"] .t, html[data-skin="glass"] .brand { font-family: var(--font-display); font-weight: 400; }
 html[data-skin="glass"] .brand i { border-radius: 50%; transform: none; }
 html[data-skin="glass"] .rows { border-top: 0; display: flex; flex-direction: column; gap: 12px; }
-html[data-skin="glass"] .row { border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
-html[data-skin="glass"] .row:hover, html[data-skin="glass"] .row:nth-child(2):hover { background: var(--glass-bg); color: var(--ink); padding-left: 16px; transform: translateY(-2px); }
+html[data-skin="glass"] .row { border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); }
+html[data-skin="glass"] .row:hover, html[data-skin="glass"] .row:nth-child(2):hover { background: var(--glass-bg); color: var(--ink); padding-left: 16px; }
 @media (min-width: 720px) { html[data-skin="glass"] .row:hover, html[data-skin="glass"] .row:nth-child(2):hover { padding-left: 22px; } }
 html[data-skin="glass"] .row:hover .no, html[data-skin="glass"] .row:hover .d, html[data-skin="glass"] .row:hover .t small { color: var(--ink-soft); }
 html[data-skin="glass"] .row:hover .no { color: var(--red); }
@@ -100,7 +100,7 @@ html[data-skin="glass"] .ax-dlg, html[data-skin="glass"] .ax-dlg *, html[data-sk
 html[data-skin="paper"] body.game, html[data-skin="paper"] .stage ~ *, html[data-skin="paper"] aside { font-family: var(--font); }
 html[data-skin="paper"] button, html[data-skin="paper"] select, html[data-skin="paper"] input { font-family: inherit; }
 html[data-skin="paper"] aside, html[data-skin="paper"] #rankList li, html[data-skin="paper"] #roster li { border-radius: 2px; }
-html[data-skin="glass"] aside { border-radius: 18px; backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); }
+html[data-skin="glass"] aside { border-radius: 18px; }
 html[data-skin="glass"] button, html[data-skin="glass"] select { border-radius: 12px; }
 html[data-skin="glass"] #roster li, html[data-skin="glass"] #rankList li, html[data-skin="glass"] #mine { border-radius: 10px; }
 
@@ -363,7 +363,7 @@ html[data-skin="material"] .pk { border-radius: 12px; }
 html[data-skin="material"] .pk.sel { background: var(--hover); box-shadow: 0 0 0 1px var(--brass) inset; }
 html[data-skin="material"] #feed li { border-radius: 8px; border-left-color: var(--brass); }
 html[data-skin="material"] #toast { background: #323232; color: #fff; border: 0; border-radius: 4px; box-shadow: var(--elev3); }
-html[data-skin="material"] #ui { backdrop-filter: blur(8px); }
+html[data-skin="material"] #ui { }
 html[data-skin="material"] a.homelink, html[data-skin="material"] .pill { background: var(--panel); border-color: var(--line); }
 html[data-skin="material"] #banner b { -webkit-text-stroke: 0; font-weight: 500; }
 html[data-skin="material"] .brand span { white-space: nowrap; }

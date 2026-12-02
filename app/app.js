@@ -633,6 +633,20 @@
     });
   }
   function canNotify() { return 'Notification' in window; }
+  // ---------- 活动记录 ----------
+  function activityView() {
+    header(T('me.activity'), { back: '#/me', actions: [{ ic: 'delete_outline', label: T('act.clear'), run: function () { confirm2(T('act.clear'), T('act.clearQ'), function () { Activity.clear(); route(); }); } }] });
+    var AREAS = { home: 'act.a.home', forum: 'tab.forum', app: 'act.a.app', school: 'me.game', sports: 'me.sports', music: 'act.a.music', install: 'act.a.install', software: 'act.a.software' };
+    var list = Activity.list(Auth.user()), box = h('div', { class: 'group' });
+    list.forEach(function (e) {
+      var area = (e.p || '').split('#')[0], sub = (e.p || '').indexOf('#') >= 0 ? ' ' + (function (x) { try { return decodeURIComponent(x); } catch (err) { return x; } })(e.p.slice(e.p.indexOf('#'))) : '';
+      var d = new Date(e.t), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var icon = { login: 'login', register: 'person_add', logout: 'logout', hide: 'visibility_off', show: 'visibility', close: 'close' }[e.k] || 'history';
+      box.appendChild(h('div', { class: 'cell' }, [h('span', { class: 'ic' }, [ic(icon)]), h('div', { class: 'mid' }, [h('div', {}, [h('span', { class: 'title', text: T('act.k.' + e.k) })]), h('div', { class: 'soft', text: (AREAS[area] ? T(AREAS[area]) : area) + sub })]), h('span', { class: 'soft', text: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) })]));
+    });
+    page([h('div', { class: 'sec', text: T('act.hint') }), list.length ? box : empty('', T('act.empty'))]);
+  }
+
   // ---------- 论坛 ----------
   function forumView() {
     var my = token, st = { sort: 'active', topic: 0, topicName: '', feed: '' }, seq = 0;
@@ -706,7 +720,8 @@
     kids = kids.concat(section(T('me.sec.profile'), [
       cell('account_circle', T('me.avatar'), { run: Auth.openAvatar }),
       cell('edit', T('p.editBio'), { run: function () { f('profile', { name: me }).then(function (r) { if (report(r)) prompt2(T('p.editBio'), r.body.profile.bio, 200, function (v) { f('profile_set', { bio: v }).then(function (x) { if (report(x)) route(); }); }, true); }); } }),
-      cell('vpn_key', T('me.password'), { run: Auth.openPassword })]));
+      cell('vpn_key', T('me.password'), { run: Auth.openPassword }),
+      cell('history', T('me.activity'), { sub: T('me.activity.sub'), href: '#/activity' })]));
     kids = kids.concat(section(T('me.sec.features'), [
       cell('star_o', T('me.marks'), { href: '../forum/#/marks' }), cell('folder', T('me.drive'), { href: '../forum/#/drive' }), cell('poll', T('me.surveys'), { href: '../forum/#/surveys' }),
       cell('sports_esports', T('me.game'), { href: '../school/' }), cell('emoji_events', T('me.sports'), { href: '../sports/' }), cell('home', T('me.home'), { href: '../' })]));
@@ -782,6 +797,7 @@
     if (a === 'compose') return composeView(+b || 0);
     if (a === 'hot') return hotView();
     if (a === 'forum') return forumView();
+    if (a === 'activity') return activityView();
     if (a === 'notifs') return notifsView();
     if (a === 'u' && b) return userView(dec(p.slice(1).join('/')));
     if (a === 'me') return meView();
