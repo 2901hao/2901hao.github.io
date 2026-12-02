@@ -17,7 +17,7 @@ dalvik-exchange --dex --min-sdk-version=24 --output=$OUT/classes.dex $OUT/classe
 cp $OUT/base.apk $OUT/unsigned.apk
 (cd $OUT && zip -q -j unsigned.apk classes.dex)
 zipalign -f 4 $OUT/unsigned.apk $OUT/aligned.apk
-apksigner sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out $OUT/2901.apk $OUT/aligned.apk
+apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out $OUT/2901.apk $OUT/aligned.apk
 apksigner verify $OUT/2901.apk
 mkdir -p ../download && cp $OUT/2901.apk ../download/2901.apk
 VC=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
