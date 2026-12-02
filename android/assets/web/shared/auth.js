@@ -443,12 +443,27 @@
       var area = /\/forum\//.test(p) ? 'forum' : /\/app\//.test(p) ? 'app' : /\/school\//.test(p) ? 'school' : /\/sports\//.test(p) ? 'sports' : /\/music\//.test(p) ? 'music' : /\/install\//.test(p) ? 'install' : /\/software\//.test(p) ? 'software' : 'home';
       return area + (h ? '#' + h.slice(0, 60) : '');
     }
-    add('open', where());
-    window.addEventListener('hashchange', function () { add('view', where()); });
-    document.addEventListener('visibilitychange', function () { add(document.hidden ? 'hide' : 'show', where()); });
-    window.addEventListener('pagehide', function () { add('close', where()); });
+    /* 上报给后端：打开了哪个区域（home/forum/app/school/sports/music/install/software/drive），以及何时离开 */
+    var tracked = '', trackedAt = 0;
+    function areaNow() {
+      var w = where(), a = w.split('#')[0];
+      if (a === 'forum' && /^#\/drive/.test(location.hash)) a = 'drive';
+      return a;
+    }
+    function track(ev) {
+      try {
+        if (!Auth.isLoggedIn()) return;
+        var a = areaNow(), now = Date.now();
+        if (ev === 'open') { if (a === tracked && now - trackedAt < 300000) return; tracked = a; trackedAt = now; }
+        Auth.api('/api/track', { area: a, ev: ev }, true).catch(function () {});
+      } catch (x) {}
+    }
+    add('open', where()); track('open');
+    window.addEventListener('hashchange', function () { add('view', where()); track('open'); });
+    document.addEventListener('visibilitychange', function () { add(document.hidden ? 'hide' : 'show', where()); track(document.hidden ? 'leave' : 'open'); });
+    window.addEventListener('pagehide', function () { add('close', where()); track('leave'); });
     var l0 = Auth.login, r0 = Auth.register, o0 = Auth.logout;
-    Auth.login = function (u) { return l0.apply(Auth, arguments).then(function (d) { add(d && d.ok ? 'login' : 'loginFail', where()); return d; }); };
+    Auth.login = function (u) { return l0.apply(Auth, arguments).then(function (d) { add(d && d.ok ? 'login' : 'loginFail', where()); if (d && d.ok) { tracked = ''; track('open'); } return d; }); };
     Auth.register = function (u) { return r0.apply(Auth, arguments).then(function (d) { add(d && d.ok ? 'register' : 'registerFail', where()); return d; }); };
     Auth.logout = function () { add('logout', where()); return o0.apply(Auth, arguments); };
     return { list: function (user) { return read().filter(function (e) { return !user || e.u === user || !e.u; }).reverse(); }, clear: function () { lsDel(KEY); }, log: add };
