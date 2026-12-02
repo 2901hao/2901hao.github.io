@@ -633,6 +633,38 @@
     });
   }
   function canNotify() { return 'Notification' in window; }
+  // ---------- 小喇叭（管理员） ----------
+  function bulletinView() {
+    header(T('bl.title'), { back: '#/me' });
+    var ta = h('textarea', { class: 'field', rows: '3', maxlength: '100', placeholder: T('bl.ph') });
+    var HOURS = [[1, 'bl.h1'], [6, 'bl.h6'], [24, 'bl.d1'], [72, 'bl.d3'], [168, 'bl.d7'], [720, 'bl.d30']];
+    var dur = h('select', { class: 'field' }, HOURS.map(function (o) { return h('option', { value: String(o[0]), text: T(o[1]) }); }));
+    dur.value = '24';
+    var list = h('div', {});
+    function draw() {
+      list.textContent = '';
+      Bulletin.list().then(function (r) {
+        if (!good(r)) return list.appendChild(empty('', err(r)));
+        var items = r.body.items || [];
+        if (!items.length) return list.appendChild(empty('', T('bl.none')));
+        var g = h('div', { class: 'group' });
+        items.forEach(function (b) {
+          var d = new Date(b.expires_at), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+          g.appendChild(h('div', { class: 'cell' }, [h('span', { class: 'ic' }, [ic('campaign')]), h('div', { class: 'mid' }, [h('div', { text: b.body }), h('div', { class: 'soft', text: b.author + ' · ' + T('bl.until') + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) })]),
+            h('button', { class: 'ib', type: 'button', 'aria-label': T('delete'), onclick: function () { confirm2(T('bl.end'), b.body, function () { Bulletin.remove(b.id).then(function (x) { if (report(x)) draw(); }); }); } }, [ic('delete_outline')])]));
+        });
+        list.appendChild(g);
+      });
+    }
+    var post = h('button', { class: 'btn primary block', type: 'button', text: T('bl.post'), onclick: function () {
+      var v = ta.value.trim(); if (!v) return toast(T('bl.empty'));
+      post.disabled = true;
+      Bulletin.add(v, Number(dur.value)).then(function (r) { post.disabled = false; if (report(r)) { ta.value = ''; draw(); } });
+    } });
+    page([h('div', { class: 'sec', text: T('bl.new') }), h('div', { class: 'group', style: 'padding:12px;display:grid;gap:10px' }, [ta, h('label', { class: 'soft', text: T('bl.dur') }), dur, post]), h('div', { class: 'sec', text: T('bl.active') }), list]);
+    draw();
+  }
+
   // ---------- 活动记录 ----------
   function activityView() {
     header(T('me.activity'), { back: '#/me', actions: [{ ic: 'delete_outline', label: T('act.clear'), run: function () { confirm2(T('act.clear'), T('act.clearQ'), function () { Activity.clear(); route(); }); } }] });
@@ -714,6 +746,7 @@
     var profile = h('div', { class: 'group' }, [h('a', { class: 'cell', href: '#/u/' + enc(me) }, [av(me, Auth.myAvatarVersion() !== '0' ? Auth.myAvatarVersion() : '', 60), h('div', { class: 'mid' }, [h('div', {}, [h('span', { class: 'title name', text: me })]), h('div', { class: 'soft name prof', text: T('me.profileHint') })]), ic('chevron_right', 20, 'soft')])]);
     var kids = [profile];
     if (Auth.isAdmin()) kids = kids.concat(section(T('me.admin'), [
+      cell('campaign', T('bl.title'), { sub: T('bl.sub'), href: '#/bulletins' }),
       cell('admin_panel_settings', T('me.adminPanel'), { sub: T('me.adminPanel.sub'), href: '../forum/#/admin' }),
       cell('history', T('me.logins'), { sub: T('me.logins.sub'), href: '../forum/#/logins' }),
       cell('flag', T('me.reports'), { sub: T('me.reports.sub'), href: '../forum/#/reports' })]));
@@ -798,6 +831,7 @@
     if (a === 'hot') return hotView();
     if (a === 'forum') return forumView();
     if (a === 'activity') return activityView();
+    if (a === 'bulletins' && Auth.isAdmin()) return bulletinView();
     if (a === 'notifs') return notifsView();
     if (a === 'u' && b) return userView(dec(p.slice(1).join('/')));
     if (a === 'me') return meView();

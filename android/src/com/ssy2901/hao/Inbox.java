@@ -120,6 +120,21 @@ final class Inbox {
                     + (excerpt.length() > 0 ? "：" + excerpt : "") : "点开查看";
             out.add(a);
         }
+        // 小喇叭：6 小时内发布的新广播弹一条通知
+        JSONArray bl = r.optJSONArray("bulletins");
+        String latest = null;
+        for (int i = 0; bl != null && i < bl.length(); i++) {
+            JSONObject b = bl.optJSONObject(i);
+            boolean isNew = seen.add("b" + b.optLong("id"));
+            if (isNew && social && latest == null && System.currentTimeMillis() - b.optLong("created_at") < 6 * 3600 * 1000L) latest = b.optString("body");
+        }
+        if (latest != null) {
+            Alert a = new Alert();
+            a.key = "bulletin";
+            a.title = "小喇叭";
+            a.text = latest;
+            out.add(a);
+        }
         return out;
     }
 

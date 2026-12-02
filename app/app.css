@@ -145,7 +145,7 @@ a.cell:active, button.cell:active { background: var(--press); }
 .comments .likers { color: var(--blue); padding: 2px 0; }
 .comments .c { padding: 2px 0; cursor: pointer; }
 .comments .c b { color: var(--blue); }
-.fab { position: sticky; bottom: 14px; margin: 0 14px 0 auto; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--fab-bg); color: var(--fab-fg); font-size: 28px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.fab { position: fixed; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin: 0; z-index: 20; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--fab-bg); color: var(--fab-fg); font-size: 28px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
 /* 个人资料 */
 .hero { display: flex; gap: 14px; align-items: center; padding: 18px 14px; background: var(--card); }

@@ -56,9 +56,11 @@ public final class Notifier {
     }
 
     static void show(Context c, Inbox.Alert a) {
-        boolean social = a.key.equals("social");
+        boolean bulletin = a.key.equals("bulletin");
+        boolean social = a.key.equals("social") || bulletin;
         Intent target;
-        if (social) target = new Intent(c, NotificationsActivity.class);
+        if (bulletin) target = new Intent(c, MainActivity.class);
+        else if (social) target = new Intent(c, NotificationsActivity.class);
         else if (a.key.startsWith("g:")) target = new Intent(c, ChatActivity.class).putExtra("group", Long.parseLong(a.key.substring(2)));
         else target = new Intent(c, ChatActivity.class).putExtra("user", a.key.substring(2));
         Notification.Builder b = builder(c, social ? SOCIAL : MESSAGES)

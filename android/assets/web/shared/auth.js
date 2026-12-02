@@ -455,5 +455,53 @@
   })();
   window.Activity = Activity;
 
+  /* ---------- 小喇叭：管理员发布的广播，在页面顶部滚动，到截止时间自动消失 ---------- */
+  var Bulletin = (function () {
+    var bar = null, items = [], skew = 0, timer = null;
+    function css() {
+      if (document.getElementById('bl-css')) return;
+      var st = document.createElement('style'); st.id = 'bl-css';
+      st.textContent = '.bulletin{display:flex;align-items:center;gap:8px;padding:0 12px;height:34px;flex:none;box-sizing:border-box;font-weight:500;font-size:14px;color:var(--color-ink,var(--ink,#202124));background:var(--tonal,color-mix(in srgb,var(--color-sky,var(--blue,#1A73E8)) 14%,var(--color-card,var(--card,#fff))));overflow:hidden;position:relative;z-index:50}'
+        + '.bulletin svg{width:20px;height:20px;fill:var(--color-sky,var(--blue,#1A73E8));flex:none}.bulletin .bl-win{flex:1;min-width:0;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}'
+        + '.bulletin .bl-run{display:inline-block;padding-left:100%;animation:bl-move var(--bl-t,20s) linear infinite}.bulletin:hover .bl-run{animation-play-state:paused}'
+        + '@keyframes bl-move{to{transform:translateX(-100%)}}@media (prefers-reduced-motion:reduce){.bulletin .bl-run{animation:none;padding-left:0}.bulletin .bl-win{overflow-x:auto}}';
+      document.head.appendChild(st);
+    }
+    function live() { var now = Date.now() + skew; return items.filter(function (b) { return b.expires_at > now; }); }
+    function draw() {
+      var list = live();
+      if (!list.length || !Auth.isLoggedIn()) { if (bar) { bar.remove(); bar = null; } return; }
+      css();
+      var text = list.map(function (b) { return b.body.replace(/\s+/g, ' '); }).join('　　•　　');
+      if (!bar) {
+        bar = document.createElement('div'); bar.className = 'bulletin'; bar.setAttribute('role', 'status');
+        bar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg><div class="bl-win"><span class="bl-run"></span></div>';
+        var anchor = document.getElementById('bar');
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor); else document.body.insertBefore(bar, document.body.firstChild);
+      }
+      bar.querySelector('path').setAttribute('d', 'M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z');
+      var run = bar.querySelector('.bl-run');
+      if (run.textContent !== text) { run.textContent = text; bar.style.setProperty('--bl-t', Math.max(14, Math.round(text.length * 0.45 + 8)) + 's'); }
+      bar.title = text;
+    }
+    function load() {
+      if (window.App2901 || !Auth.isLoggedIn() || document.hidden) return;   // 安卓 App 里由原生顶栏显示
+      Auth.api('/api/social/bulletin_list', {}).then(function (r) {
+        if (r && r.body && r.body.ok) { items = r.body.items || []; skew = (r.body.now || Date.now()) - Date.now(); draw(); }
+        else if (r && r.status === 401) { items = []; draw(); }
+      }).catch(function () {});
+    }
+    function start() { load(); if (!timer) timer = setInterval(function () { draw(); load(); }, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); }); }
+    Auth.onChange && Auth.onChange(function () { items = []; draw(); load(); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    return {
+      list: function () { return Auth.api('/api/social/bulletin_list', {}); },
+      add: function (body, hours) { return Auth.api('/api/social/bulletin_add', { body: body, hours: hours }).then(function (r) { load(); return r; }); },
+      remove: function (id) { return Auth.api('/api/social/bulletin_delete', { id: id }).then(function (r) { load(); return r; }); },
+      refresh: load
+    };
+  })();
+  window.Bulletin = Bulletin;
+
   window.Auth = Auth;
 })();

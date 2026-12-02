@@ -146,7 +146,17 @@ public final class CoreTest {
         ok(Offline.mime("a.js").contains("javascript") && Offline.mime("a.css").equals("text/css"), "mime");
     }
 
+    static void bulletin() throws Exception {
+        long now = System.currentTimeMillis();
+        org.json.JSONObject r = new org.json.JSONObject().put("bulletins", new org.json.JSONArray().put(new org.json.JSONObject().put("id", 7).put("body", "周五开班会").put("created_at", now - 1000).put("expires_at", now + 100000)));
+        Inbox.Seen seen = new Inbox.Seen("");
+        List<Inbox.Alert> a = Inbox.fromSync(r, seen, null, true, true, true);
+        ok(a.size() == 1 && a.get(0).key.equals("bulletin") && a.get(0).text.equals("周五开班会"), "bulletin alert");
+        ok(Inbox.fromSync(r, seen, null, true, true, true).isEmpty(), "bulletin not repeated");
+    }
+
     public static void main(String[] args) throws Exception {
+        bulletin();
         offline();
         servers();
         inbox();

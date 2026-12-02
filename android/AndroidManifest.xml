@@ -43,6 +43,7 @@
         <activity android:name=".NotificationsActivity" />
         <activity android:name=".ServerActivity" />
         <activity android:name=".ActivityLogActivity" />
+        <activity android:name=".BulletinActivity" />
         <activity android:name=".WebActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" android:windowSoftInputMode="adjustResize" />
 
         <service android:name=".NotifyService" android:exported="false" />

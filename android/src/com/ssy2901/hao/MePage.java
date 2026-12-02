@@ -114,7 +114,10 @@ class MePage extends MainActivity.Page {
 
         if (a.app.isAdmin()) {
             header("管理（仅 admin / root）");
-            row(R.drawable.i_admin_panel_settings, "管理后台", "用户、版主和密码管理", page("forum/#/admin", "管理后台"));
+            row(R.drawable.i_campaign, "小喇叭（广播）", "发布滚动公告，到期自动消失", new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, BulletinActivity.class)); }
+        });
+        row(R.drawable.i_admin_panel_settings, "管理后台", "用户、版主和密码管理", page("forum/#/admin", "管理后台"));
             row(R.drawable.i_history, "登录记录", "全部账号的登录记录和风险提醒", page("forum/#/logins", "登录记录"));
             row(R.drawable.i_flag, "举报处理", "同学提交的举报", page("forum/#/reports", "举报处理"));
         }
