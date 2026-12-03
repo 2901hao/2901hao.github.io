@@ -13,14 +13,14 @@ import android.widget.TextView;
 
 /** 主页：底部导航，默认是聊天 */
 public class MainActivity extends BaseActivity {
-    private static final String[] NAMES = {"聊天", "通讯录", "动态", "论坛", "我"};
-    private static final int[] ICONS = {R.drawable.i_chat_bubble_o, R.drawable.i_people_o, R.drawable.i_explore_o, R.drawable.i_forum_o, R.drawable.i_person_o};
-    private static final int[] ICONS_ON = {R.drawable.i_chat_bubble, R.drawable.i_people, R.drawable.i_explore, R.drawable.i_forum, R.drawable.i_person};
+    private static final String[] NAMES = {"聊天", "通讯录", "论坛", "我"};
+    private static final int[] ICONS = {R.drawable.i_chat_bubble_o, R.drawable.i_people_o, R.drawable.i_forum_o, R.drawable.i_person_o};
+    private static final int[] ICONS_ON = {R.drawable.i_chat_bubble, R.drawable.i_people, R.drawable.i_forum, R.drawable.i_person};
 
-    private final Page[] pages = new Page[5];
-    private final TextView[] labels = new TextView[5];
-    private final ImageView[] icons = new ImageView[5];
-    private final View[] pills = new View[5];
+    private final Page[] pages = new Page[4];
+    private final TextView[] labels = new TextView[4];
+    private final ImageView[] icons = new ImageView[4];
+    private final View[] pills = new View[4];
     private TextView chatBadge;
     private int tab;
 
@@ -47,7 +47,7 @@ public class MainActivity extends BaseActivity {
         systemBars(s, s.glass() ? s.bg : s.bar, s.glass() ? s.bg : s.nav);
         LinearLayout bar = Ui.row(this);
         bar.setBackgroundColor(s.nav);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             final int n = i;
             FrameLayout cell = new FrameLayout(this);
             LinearLayout col = Ui.col(this);
@@ -108,7 +108,7 @@ public class MainActivity extends BaseActivity {
     private void select(int n) {
         tab = n;
         Skin s = Skin.of(this);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             boolean on = i == n;
             pills[i].setVisibility(on && s.material() ? View.VISIBLE : View.INVISIBLE);
             icons[i].setImageDrawable(Ui.tinted(this, on ? ICONS_ON[i] : ICONS[i], on ? (s.material() ? s.tonalFg : s.primary) : s.soft));
@@ -116,7 +116,7 @@ public class MainActivity extends BaseActivity {
             labels[i].setTypeface(on ? Fonts.bold(this) : Fonts.body(this));
         }
         if (pages[n] == null) {
-            pages[n] = n == 0 ? new ChatsPage(this) : n == 1 ? new ContactsPage(this) : n == 2 ? new MomentsPage(this) : n == 3 ? new ForumPage(this) : new MePage(this);
+            pages[n] = n == 0 ? new ChatsPage(this) : n == 1 ? new ContactsPage(this) : n == 2 ? new ForumPage(this) : new MePage(this);
         }
         final Page p = pages[n];
         title(n == 0 ? "2901班" : NAMES[n]);
@@ -128,16 +128,20 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, NotificationsActivity.class)); }
         });
         ViewGroup page = (ViewGroup) p.view();
-        boolean hasFab = n == 0 || n == 2 || n == 3;
+        boolean hasFab = n == 0 || n == 2;
         page.setPadding(0, 0, 0, Ui.dp(this, hasFab ? 88 : 12));
         page.setClipToPadding(false);
         show(page);
         if (n == 0) fab(R.drawable.i_add, "发起聊天", new View.OnClickListener() {
             @Override public void onClick(View v) { ((ChatsPage) p).add(); }
         });
-        if (n == 2 || n == 3) fab(R.drawable.i_edit, n == 2 ? "发动态" : "发帖", new View.OnClickListener() {
+        if (n == 2) fab(R.drawable.i_edit, "发布", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, ComposeActivity.class).putExtra("forum", tab == 3));
+                Ui.menu(MainActivity.this, "发布", java.util.Arrays.asList("发帖子", "发动态"), new Ui.Pick() {
+                    @Override public void pick(int w) {
+                        startActivity(new Intent(MainActivity.this, ComposeActivity.class).putExtra("forum", w == 0));
+                    }
+                });
             }
         });
         p.refresh();
@@ -155,7 +159,7 @@ public class MainActivity extends BaseActivity {
     private boolean first = true;
     @Override protected void onResume() {
         super.onResume();
-        if (!first && pages[tab] != null && (tab == 0 || tab == 4)) pages[tab].refresh();
+        if (!first && pages[tab] != null && (tab == 0 || tab == 3)) pages[tab].refresh();
         first = false;
         Updater.resume(this);
     }

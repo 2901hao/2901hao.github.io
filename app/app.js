@@ -167,7 +167,7 @@
   }
 
   // ---------- 顶栏 / 底栏 ----------
-  var TABS = ['chats', 'contacts', 'moments', 'forum', 'me'];
+  var TABS = ['chats', 'contacts', 'forum', 'me'];
   var TAB_ICON = { chats: ['chat_bubble_o', 'chat_bubble'], contacts: ['people_o', 'people'], moments: ['explore_o', 'explore'], forum: ['forum_o', 'forum'], me: ['person_o', 'person'] };
   function drawTabs(on) {
     $tabs.textContent = ''; $tabs.hidden = !on || !Auth.isLoggedIn();
@@ -534,10 +534,10 @@
   function momentsView(mode, arg) {
     var my = token;
     var isTag = mode === 'tag', isQ = mode === 'search';
-    header(isTag ? '#' + arg + '#' : T('tab.moments'), { back: isTag || isQ ? '#/moments' : null, bell: !isTag && !isQ, actions: isTag || isQ ? [] : [{ ic: 'local_fire_department', label: T('m.hot'), run: function () { go('#/hot'); } }] });
+    header(isTag ? '#' + arg + '#' : T('tab.moments'), { back: '#/forum/moments' });
     var box = h('div', {}), hot = h('div', { class: 'hotline' });
     var search = h('input', { class: 'field', type: 'search', placeholder: T('search'), value: isQ ? arg : null, enterkeyhint: 'search' });
-    search.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) go(search.value.trim() ? '#/moments/search/' + enc(search.value.trim()) : '#/moments'); });
+    search.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) go(search.value.trim() ? '#/moments/search/' + enc(search.value.trim()) : '#/forum/moments'); });
     page([isTag ? null : h('div', { class: 'search' }, [search]),
       isTag || isQ ? null : h('div', { class: 'seg' }, [h('a', { class: mode !== 'following' ? 'on' : '', href: '#/moments', text: T('m.all') }), h('a', { class: mode === 'following' ? 'on' : '', href: '#/moments/following', text: T('m.following') }), ]),
       hot, box, isTag || isQ ? null : fab('edit', T('m.new'), function () { go('#/compose'); })]);
@@ -546,7 +546,7 @@
   }
   function hotView() {
     var my = token;
-    header(T('m.hot'), { back: '#/moments' });
+    header(T('m.hot'), { back: '#/forum/moments' });
     page(empty('⏳', T('loading')));
     s('hot').then(function (r) {
       if (my !== token) return;
@@ -560,7 +560,7 @@
   }
   function momentView(id) {
     var my = token;
-    header(T('m.detail'), { back: '#/moments' });
+    header(T('m.detail'), { back: '#/forum/moments' });
     page(empty('⏳', T('loading')));
     s('moment_get', { id: id }).then(function (r) { if (my === token) page(good(r) ? momentCard(r.body.moment, true) : empty('🫥', err(r))); });
   }
@@ -575,10 +575,10 @@
       btn.disabled = true; msg.textContent = pic.count() ? T('m.uploading') : '';
       pic.uploadAll().then(function (att) { return s('moment_create', { body: ta.value, vis: vis.value, att: att, repost_of: repostId || 0 }); }).then(function (r) {
         btn.disabled = false; msg.textContent = '';
-        if (report(r)) { if (!repostId) lsSet(draftKey('moment'), ''); location.replace('#/moments'); }
+        if (report(r)) { if (!repostId) lsSet(draftKey('moment'), ''); location.replace('#/forum/moments'); }
       }).catch(function (e) { btn.disabled = false; msg.textContent = e.message || T('fail'); });
     };
-    header(repostId ? T('m.repost') : T('m.new'), { back: '#/moments' });
+    header(repostId ? T('m.repost') : T('m.new'), { back: '#/forum/moments' });
     page([h('div', { class: 'pad' }, [ta, pic.thumbs, pic.input, h('div', { class: 'row', style: 'margin:8px 0' }, [h('button', { class: 'btn', type: 'button', onclick: pic.open }, [ic('add_photo_alternate', 20), T('m.img')])]), vis, msg]), btn]);
     ta.focus();
   }
@@ -680,20 +680,25 @@
   }
 
   // ---------- 论坛 ----------
-  function forumView() {
-    var my = token, st = { sort: 'active', topic: 0, topicName: '', feed: '' }, seq = 0;
+  /* 论坛：帖子 + 动态合在一起。三个分段：全部（按时间混排）/ 帖子 / 动态 */
+  function forumView(kind) {
+    kind = kind === 'posts' || kind === 'moments' ? kind : 'all';
+    var my = token, st = { sort: 'active', topic: 0, topicName: '', feed: '' }, seq = 0, poff = 0, before = 0;
     var SORTS = ['active', 'new', 'likes', 'replies', 'marks'];
-    header(T('tab.forum'), { bell: true });
-    var search = h('input', { class: 'field', type: 'search', placeholder: T('f.search'), enterkeyhint: 'search' });
-    var list = h('div', {}), chips = h('div', { class: 'hotline' });
+    header(T('tab.forum'), { bell: true, actions: [{ ic: 'local_fire_department', label: T('m.hot'), run: function () { go('#/hot'); } }] });
+    var search = h('input', { class: 'field', type: 'search', placeholder: T('f.search2'), enterkeyhint: 'search' });
+    var list = h('div', {}), chips = h('div', { class: 'hotline' }), tags = h('div', { class: 'hotline' });
     search.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) load(0); });
     function chip(text, on, run) { return h('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', text: text, onclick: run }); }
+    var seg = h('div', { class: 'seg' }, [['all', 'fm.all', '#/forum'], ['posts', 'fm.posts', '#/forum/posts'], ['moments', 'fm.moments', '#/forum/moments']].map(function (x) { return h('a', { class: kind === x[0] ? 'on' : '', href: x[2], text: T(x[1]) }); }));
     function drawChips() {
       chips.textContent = '';
-      chips.appendChild(chip(T('f.sort.' + st.sort) + ' ▾', false, function () { menu(T('f.sortBy'), SORTS.map(function (k) { return { label: T('f.sort.' + k), run: function () { st.sort = k; load(0); } }; })); }));
-      chips.appendChild(chip((st.topicName || T('f.allTopics')) + ' ▾', !!st.topic, function () {
-        f('topic_list').then(function (r) { if (!good(r)) return; menu(T('f.topic'), [{ label: T('f.allTopics'), run: function () { st.topic = 0; st.topicName = ''; load(0); } }].concat((r.body.topics || []).map(function (x) { return { label: x.name, run: function () { st.topic = x.id; st.topicName = x.name; load(0); } }; }))); });
-      }));
+      if (kind === 'posts') {
+        chips.appendChild(chip(T('f.sort.' + st.sort) + ' ▾', false, function () { menu(T('f.sortBy'), SORTS.map(function (k) { return { label: T('f.sort.' + k), run: function () { st.sort = k; load(0); } }; })); }));
+        chips.appendChild(chip((st.topicName || T('f.allTopics')) + ' ▾', !!st.topic, function () {
+          f('topic_list').then(function (r) { if (!good(r)) return; menu(T('f.topic'), [{ label: T('f.allTopics'), run: function () { st.topic = 0; st.topicName = ''; load(0); } }].concat((r.body.topics || []).map(function (x) { return { label: x.name, run: function () { st.topic = x.id; st.topicName = x.name; load(0); } }; }))); });
+        }));
+      }
       chips.appendChild(chip(T('f.following'), !!st.feed, function () { st.feed = st.feed ? '' : 'following'; load(0); }));
       chips.appendChild(h('a', { class: 'chip', href: '../forum/#/surveys', text: T('me.surveys') }));
       chips.appendChild(h('a', { class: 'chip', href: '../forum/', text: T('f.full') }));
@@ -704,23 +709,50 @@
         h('div', { class: 'soft' }, [(p.snippet || '').replace(/\n/g, ' ')]),
         h('div', { class: 'soft' }, [p.author + ' · ' + when(p.last_at) + ' · ' + T('f.like') + ' ' + p.like_count + ' · ' + T('f.reply') + ' ' + p.reply_count + (p.has_poll ? ' · ' + T('f.poll') : '')])]), pinned ? ic('push_pin', 18, 'pin') : null]);
     }
-    function load(offset) {
-      var n = ++seq; drawChips();
-      if (!offset) { list.textContent = ''; list.appendChild(empty('', T('loading'))); }
+    function moreBtn(run) { var b = h('button', { class: 'btn block', type: 'button', text: T('more'), onclick: function () { b.remove(); run(); } }); list.appendChild(b); }
+    function loadPosts(offset, n) {
       f('list', { sort: st.sort, offset: offset, topic: st.topic, q: search.value.trim(), feed: st.feed }).then(function (r) {
         if (n !== seq || my !== token) return;
-        if (!offset) list.textContent = '';
-        else if (list.lastChild && list.lastChild.className.indexOf('btn') >= 0) list.lastChild.remove();
+        list.textContent = offset ? list.innerHTML : '';
         if (!good(r)) return list.appendChild(empty('', err(r), function () { load(0); }));
         var group = h('div', { class: 'group' });
         (offset ? [] : r.body.pinned || []).forEach(function (p) { group.appendChild(item(p, true)); });
         r.body.posts.forEach(function (p) { group.appendChild(item(p, false)); });
-        if (!group.firstChild) return list.appendChild(empty('', T('f.empty')));
+        if (!group.firstChild && !offset) return list.appendChild(empty('', T('f.empty')));
         list.appendChild(group);
-        if (r.body.hasMore) list.appendChild(h('button', { class: 'btn block', type: 'button', text: T('more'), onclick: function () { load(offset + r.body.posts.length); } }));
+        if (r.body.hasMore) moreBtn(function () { loadPosts(offset + r.body.posts.length, ++seq); });
       });
     }
-    page([h('div', { class: 'search' }, [search]), chips, list, fab('edit', T('f.new'), function () { location.href = '../forum/?compose=1'; })]);
+    function loadAll(first, n) {
+      var q = search.value.trim();
+      Promise.all([f('list', { sort: 'new', offset: poff, topic: 0, q: q, feed: st.feed }), s('moment_list', { before: before, q: q, feed: st.feed ? 'following' : 'all' })]).then(function (rs) {
+        if (n !== seq || my !== token) return;
+        var pr = rs[0], mr = rs[1], rows = [], more = false;
+        if (first) list.textContent = '';
+        if (good(pr)) {
+          (first ? pr.body.pinned || [] : []).forEach(function (p) { rows.push({ t: Infinity, p: p, pin: true }); });
+          pr.body.posts.forEach(function (p) { rows.push({ t: p.created_at || p.last_at, p: p }); });
+          poff += pr.body.posts.length; more = more || !!pr.body.hasMore;
+        } else if (!good(mr)) return list.appendChild(empty('', err(pr), function () { load(0); }));
+        if (good(mr)) { mr.body.moments.forEach(function (m) { rows.push({ t: m.created_at, m: m }); before = m.id; }); more = more || !!mr.body.hasMore; }
+        rows.sort(function (x, y) { return y.t - x.t; });
+        if (!rows.length && first) return list.appendChild(empty('', T('f.empty')));
+        rows.forEach(function (x) { list.appendChild(x.m ? momentCard(x.m) : h('div', { class: 'group' }, [item(x.p, !!x.pin)])); });
+        if (more) moreBtn(function () { loadAll(false, ++seq); });
+      });
+    }
+    function load(offset) {
+      var n = ++seq; drawChips(); poff = 0; before = 0;
+      list.textContent = ''; list.appendChild(empty('', T('loading')));
+      if (kind === 'posts') loadPosts(0, n);
+      else if (kind === 'moments') { list.textContent = ''; feed({ feed: st.feed ? 'following' : 'all', q: search.value.trim() }, list); }
+      else loadAll(true, n);
+    }
+    function compose() {
+      menu(T('fm.new'), [{ label: T('f.new'), run: function () { location.href = '../forum/?compose=1'; } }, { label: T('m.new'), run: function () { go('#/compose'); } }]);
+    }
+    if (kind !== 'posts') s('hot').then(function (r) { if (my === token && good(r)) r.body.tags.slice(0, 6).forEach(function (t) { tags.appendChild(h('a', { class: 'chip', href: '#/moments/tag/' + enc(t.tag), text: '#' + t.tag + '#' })); }); });
+    page([h('div', { class: 'search' }, [search]), seg, tags, chips, list, fab('edit', T('fm.new'), compose)]);
     load(0);
   }
 
@@ -817,8 +849,8 @@
     paintNotice();
     if (!Auth.isLoggedIn()) return gate();
     var p = location.hash.replace(/^#\/?/, '').split('/'), a = p[0] || 'chats', b = p[1], c = p.slice(2).join('/');
-    var tab = { chats: 'chats', contacts: 'contacts', moments: 'moments', forum: 'forum', me: 'me' }[a];
-    if ((a === 'moments' && (b === 'tag' || b === 'search'))) tab = null;
+    var tab = { chats: 'chats', contacts: 'contacts', moments: 'forum', m: 'forum', compose: 'forum', hot: 'forum', forum: 'forum', me: 'me' }[a];
+    if (a === 'moments' && b !== 'tag' && b !== 'search') return location.replace('#/forum/' + (b === 'following' ? 'moments' : 'moments'));
     drawTabs(tab || null);
     if (a === 'chat' && b === 'u' && c) return chatView(false, dec(c));
     if (a === 'chat' && b === 'g' && +c) return chatView(true, +c);
@@ -829,7 +861,7 @@
     if (a === 'm' && +b) return momentView(+b);
     if (a === 'compose') return composeView(+b || 0);
     if (a === 'hot') return hotView();
-    if (a === 'forum') return forumView();
+    if (a === 'forum') return forumView(b);
     if (a === 'activity') return activityView();
     if (a === 'bulletins' && Auth.isAdmin()) return bulletinView();
     if (a === 'notifs') return notifsView();
