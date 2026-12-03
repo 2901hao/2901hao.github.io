@@ -136,6 +136,13 @@
     }).then(function (d) { if (!d.ok) throw new Error(d.error || T('fail')); return d.id; });
   }
   var blobs = {};
+  /* 私聊里的文件附件：取回后保存到本机（以前要跳到旧的论坛私信页） */
+  function saveFile(a) {
+    ApiBase.fetch('/api/forum/drive_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: Auth.token(), id: a.id }) })
+      .then(function (r) { if (!r.ok) throw new Error('file'); return r.blob(); })
+      .then(function (b) { var u = URL.createObjectURL(b), x = h('a', { href: u, download: a.name }); document.body.appendChild(x); x.click(); x.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 20000); })
+      .catch(function () { toast(T('chat.fileFail')); });
+  }
   function picture(id, cls) {
     var img = h('img', { class: cls, alt: T('chat.image') });
     blobs[id] = blobs[id] || ApiBase.fetch('/api/forum/drive_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: Auth.token(), id: id }) })
@@ -286,6 +293,9 @@
       var recallMs = isGroup ? 120000 : 600000;
       function actions() {
         menu(null, [m.body ? { label: T('copy'), run: function () { copyText(m.body); } } : null,
+          !isGroup && !m.mine ? { label: T('chat.report'), danger: true, run: function () {
+            prompt2(T('chat.reportAsk'), '', 200, function (reason) { f('dm_report', { with: id, ids: [m.id], reason: reason }).then(function (r) { if (report(r)) toast(T('chat.reportDone')); }); }, true);
+          } } : null,
           m.mine && Date.now() - m.created_at < recallMs ? { label: T('chat.recall'), danger: true, run: function () {
             (isGroup ? s('group_recall', { id: m.id }) : f('dm_recall', { id: m.id })).then(function (r) { if (report(r)) { m.recalled = true; redraw(m.id); } });
           } } : null]);
@@ -295,7 +305,7 @@
       if (m.body) col.appendChild(h('div', { class: 'bub', text: m.body, onclick: function () { if (!String(window.getSelection())) actions(); } }));
       (m.atts || []).forEach(function (a) {
         if (a.kind === 'img') col.appendChild(picture(a.id, 'pic'));
-        else col.appendChild(h('a', { class: 'bub', href: '../forum/#/dm/' + enc(id) }, [ic('attach_file', 16), a.name]));
+        else col.appendChild(h('button', { class: 'bub', type: 'button', onclick: function () { saveFile(a); } }, [ic('attach_file', 16), a.name]));
       });
       if (m.mine && m.atts && m.atts.length && !m.body && Date.now() - m.created_at < recallMs) col.appendChild(h('button', { class: 'ib txt', type: 'button', text: T('chat.recall'), onclick: actions }));
       if (!isGroup && m.mine && m.id <= peerRead) col.appendChild(h('div', { class: 'st', text: T('chat.read') }));
@@ -789,7 +799,7 @@
       cell('history', T('me.activity'), { sub: T('me.activity.sub'), href: '#/activity' })]));
     kids = kids.concat(section(T('me.sec.features'), [
       cell('star_o', T('me.marks'), { href: '../forum/#/marks' }), cell('folder', T('me.drive'), { href: '../forum/#/drive' }), cell('poll', T('me.surveys'), { href: '../forum/#/surveys' }),
-      cell('bookmark_border', T('me.topics'), { href: '../forum/#/topics' }), cell('mail', T('me.fdm'), { href: '../forum/#/dm' }), cell('explore_o', T('me.music'), { href: '../music/' }), cell('file_download', T('me.software'), { href: '../software/' }),
+      cell('bookmark_border', T('me.topics'), { href: '../forum/#/topics' }), cell('block', T('me.blocks'), { href: '../forum/#/blocks' }), cell('explore_o', T('me.music'), { href: '../music/' }), cell('file_download', T('me.software'), { href: '../software/' }),
       cell('sports_esports', T('me.game'), { href: '../school/' }), cell('emoji_events', T('me.sports'), { href: '../sports/' }), cell('home', T('me.home'), { href: '../' })]));
     kids = kids.concat(section(T('me.sec.look'), [choose('palette', T('me.skin'), skins), choose('dark_mode', T('me.theme'), themes), cell('language', T('me.lang'), { sub: (I18n.LANGS.filter(function (l) { return l.code === I18n.lang; })[0] || {}).name, run: function () { menu(T('me.lang'), I18n.LANGS.map(function (l) { return { label: l.name, run: function () { I18n.setLang(l.code); } }; })); } })]));
     kids = kids.concat(section(T('me.sec.notify'), [
