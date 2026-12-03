@@ -297,6 +297,9 @@ public class WebActivity extends BaseActivity {
             });
         }
 
+        @JavascriptInterface public void activity(String kind, String where, String user) {
+            if (kind.length() > 0 && kind.length() < 24 && user.equals(App.get().user())) ActivityLog.add(kind, "内置网页 · " + where, user);
+        }
         @JavascriptInterface public void pref(final String key, final String value) {
             ui(new Runnable() {
                 @Override public void run() {

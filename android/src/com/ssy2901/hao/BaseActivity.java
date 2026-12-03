@@ -33,6 +33,8 @@ public abstract class BaseActivity extends Activity {
     private boolean resumed;
     private PickImages picking;
     private String stamp;
+    private static int started;
+    private TextView strip;
 
     /** 手动选了浅色 / 深色时，覆盖系统的深色模式设置 */
     @Override protected void attachBaseContext(Context base) {
@@ -75,6 +77,18 @@ public abstract class BaseActivity extends Activity {
             line.setBackgroundColor(s.ink);
             root.addView(line, new LinearLayout.LayoutParams(-1, Ui.dp(this, 2)));
         }
+        strip = Ui.text(this, "", 14, s.tonalFg);
+        strip.setSingleLine(true);
+        strip.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);
+        strip.setMarqueeRepeatLimit(-1);
+        strip.setHorizontallyScrolling(true);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        strip.setCompoundDrawablesWithIntrinsicBounds(Ui.tinted(this, R.drawable.i_campaign, s.tonalFg), null, null, null);
+        strip.setCompoundDrawablePadding(Ui.dp(this, 8));
+        strip.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+        strip.setBackgroundColor(s.tonal);
+        strip.setVisibility(View.GONE);
+        root.addView(strip, new LinearLayout.LayoutParams(-1, Ui.dp(this, 34)));
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
@@ -168,9 +182,36 @@ public abstract class BaseActivity extends Activity {
             finish();
         }
         resumed = true;
+        app.main.removeCallbacks(bulletinLoop);
+        app.main.post(bulletinLoop);
+        if (app.loggedIn()) ActivityLog.add("open", getClass().getSimpleName().replace("Activity", "").replace("Main", "主页（聊天/论坛）"));
         if (ticker != null) { app.main.removeCallbacks(loop); app.main.postDelayed(loop, tickEvery); }
     }
+    @Override protected void onStart() {
+        super.onStart();
+        if (started++ == 0 && App.get().loggedIn()) ActivityLog.add("show", "应用");
+    }
+    @Override protected void onStop() {
+        if (--started == 0 && !isChangingConfigurations() && App.get().loggedIn()) ActivityLog.add("hide", "应用");
+        super.onStop();
+    }
+    private final Runnable bulletinLoop = new Runnable() {
+        @Override public void run() { updateStrip(false); app.main.postDelayed(this, 60000); }
+    };
+    private void updateStrip(boolean force) {
+        Bulletins.load(force, new Runnable() {
+            @Override public void run() {
+                if (!alive() || strip == null) return;
+                String t = Bulletins.text();
+                if (t.length() == 0) { strip.setVisibility(View.GONE); strip.setSelected(false); return; }
+                if (!t.contentEquals(strip.getText())) strip.setText(t);
+                strip.setVisibility(View.VISIBLE);
+                strip.setSelected(true);
+            }
+        });
+    }
     @Override protected void onPause() {
+        app.main.removeCallbacks(bulletinLoop);
         resumed = false;
         app.main.removeCallbacks(loop);
         super.onPause();

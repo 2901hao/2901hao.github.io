@@ -27,14 +27,18 @@ class ForumPage extends MainActivity.Page {
     private final LinearLayout list;
     private final EditText search;
     private final TextView sortButton, topicButton, feedButton;
-    private int sort, seq;
+    private int sort, seq, kind;   // kind: 0 全部（帖子和动态按时间混排）1 帖子 2 动态
     private long topic;
     private boolean following;
+    private int poff;
+    private long before;
+    private final Ui.Segments seg;
+    private final LinearLayout tagRow;
 
     ForumPage(final MainActivity a) {
         super(a);
         LinearLayout box = Ui.col(a);
-        search = Ui.search(a, "搜索帖子");
+        search = Ui.search(a, "搜索帖子和动态");
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         search.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int id, KeyEvent e) {
@@ -43,6 +47,10 @@ class ForumPage extends MainActivity.Page {
             }
         });
         box.addView(search, Ui.margin(a, Ui.fill(), 12, 10, 12, 6));
+        seg = new Ui.Segments(a, new String[]{"全部", "帖子", "动态"}, 0, new Ui.Pick() {
+            @Override public void pick(int n) { kind = n; refresh(); }
+        });
+        box.addView(seg.view, Ui.margin(a, Ui.fill(), 9, 0, 9, 4));
         LinearLayout bar = Ui.row(a);
         bar.setPadding(Ui.dp(a, 9), 0, Ui.dp(a, 9), Ui.dp(a, 4));
         sortButton = Ui.chip(a, "", false, new View.OnClickListener() {
@@ -65,9 +73,15 @@ class ForumPage extends MainActivity.Page {
             @Override public void onClick(View v) { Ui.page(a, "forum/", "论坛"); }
         });
         for (TextView t : new TextView[]{sortButton, topicButton, feedButton, surveys, full}) bar.addView(t, Ui.margin(a, Ui.wrap(), 3, 0, 3, 0));
+        tagRow = Ui.row(a);
+        tagRow.setPadding(Ui.dp(a, 9), 0, Ui.dp(a, 9), Ui.dp(a, 4));
+        HorizontalScrollView tagScroll = new HorizontalScrollView(a);
+        tagScroll.setHorizontalScrollBarEnabled(false);
+        tagScroll.addView(tagRow);
         HorizontalScrollView chips = new HorizontalScrollView(a);
         chips.setHorizontalScrollBarEnabled(false);
         chips.addView(bar);
+        box.addView(tagScroll, Ui.fill());
         box.addView(chips, Ui.fill());
         list = Ui.col(a);
         box.addView(list, Ui.fill());
@@ -97,11 +111,101 @@ class ForumPage extends MainActivity.Page {
 
     @Override void refresh() {
         ++seq;
+        seg.select(kind);
         sortButton.setText(SORT_NAMES[sort] + " ▾");
+        sortButton.setVisibility(kind == 1 ? View.VISIBLE : View.GONE);
+        topicButton.setVisibility(kind == 1 ? View.VISIBLE : View.GONE);
         Ui.paintChip(feedButton, following);
         Ui.paintChip(topicButton, topic > 0);
-        if (list.getChildCount() == 0) list.addView(Ui.empty(a, "加载中…"));
-        load(seq, 0);
+        tagRow.removeAllViews();
+        if (kind != 1) hotTags(seq);
+        list.removeAllViews();
+        list.addView(Ui.empty(a, "加载中…"));
+        poff = 0;
+        before = 0;
+        String q = search.getText().toString().trim();
+        if (kind == 1) load(seq, 0);
+        else if (kind == 2) {
+            MomentList l = new MomentList(a, App.json("feed", following ? "following" : "all", "q", q));
+            list.removeAllViews();
+            list.addView(l.view, Ui.fill());
+            l.reload();
+        } else loadAll(seq, true);
+    }
+
+    private void hotTags(final int n) {
+        a.app.api("/api/social/hot", null, new App.Callback() {
+            @Override public void done(Net.Res r) {
+                if (n != seq || !a.alive() || !r.ok()) return;
+                JSONArray t = r.body.optJSONArray("tags");
+                for (int i = 0; t != null && i < t.length() && i < 6; i++) {
+                    final String tag = t.optJSONObject(i).optString("tag");
+                    tagRow.addView(Ui.chip(a, "#" + tag + "#", false, new View.OnClickListener() {
+                        @Override public void onClick(View v) { a.startActivity(new Intent(a, MomentsActivity.class).putExtra("tag", tag)); }
+                    }), Ui.margin(a, Ui.wrap(), 3, 0, 3, 0));
+                }
+                Fonts.apply(tagRow);
+            }
+        });
+    }
+
+    /** 全部：同时取帖子和动态，按发布时间从新到旧混排 */
+    private void loadAll(final int n, final boolean first) {
+        String q = search.getText().toString().trim();
+        final Net.Res[] got = new Net.Res[2];
+        final int[] left = {2};
+        final Runnable merge = new Runnable() {
+            @Override public void run() {
+                if (n != seq || !a.alive()) return;
+                if (first) list.removeAllViews();
+                Net.Res pr = got[0], mr = got[1];
+                boolean pok = pr != null && pr.ok(), mok = mr != null && mr.ok();
+                if (!pok && !mok) { list.addView(Ui.empty(a, App.error(pr))); return; }
+                List<Object[]> rows = new ArrayList<Object[]>();
+                boolean more = false;
+                if (pok) {
+                    JSONArray pin = first ? pr.body.optJSONArray("pinned") : null, posts = pr.body.optJSONArray("posts");
+                    for (int i = 0; pin != null && i < pin.length(); i++) rows.add(new Object[]{Long.MAX_VALUE, pin.optJSONObject(i), Boolean.TRUE});
+                    for (int i = 0; i < posts.length(); i++) {
+                        JSONObject p = posts.optJSONObject(i);
+                        rows.add(new Object[]{p.optLong("created_at", p.optLong("last_at")), p, Boolean.FALSE});
+                    }
+                    poff += posts.length();
+                    more |= pr.body.optBoolean("hasMore");
+                }
+                if (mok) {
+                    JSONArray ms = mr.body.optJSONArray("moments");
+                    for (int i = 0; i < ms.length(); i++) {
+                        JSONObject m = ms.optJSONObject(i);
+                        rows.add(new Object[]{m.optLong("created_at"), m, null});
+                        before = m.optLong("id");
+                    }
+                    more |= mr.body.optBoolean("hasMore");
+                }
+                java.util.Collections.sort(rows, new java.util.Comparator<Object[]>() {
+                    @Override public int compare(Object[] x, Object[] y) { return Long.valueOf((Long) y[0]).compareTo((Long) x[0]); }
+                });
+                for (Object[] x : rows) {
+                    if (x[2] == null) list.addView(new MomentList(a, App.json()).card((JSONObject) x[1], false), Ui.fill());
+                    else Ui.add(list, item((JSONObject) x[1], (Boolean) x[2]));
+                }
+                if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有帖子和动态"));
+                if (more) {
+                    TextView m = Ui.link(a, "加载更多", new View.OnClickListener() {
+                        @Override public void onClick(View v) { list.removeView(v); loadAll(n, false); }
+                    });
+                    m.setGravity(Gravity.CENTER);
+                    list.addView(m, Ui.fill());
+                }
+                Fonts.apply(list);
+            }
+        };
+        a.app.api("/api/forum/list", App.json("sort", "new", "offset", poff, "topic", 0, "q", q, "feed", following ? "following" : ""), new App.Callback() {
+            @Override public void done(Net.Res r) { got[0] = r; if (--left[0] == 0) merge.run(); }
+        });
+        a.app.api("/api/social/moment_list", App.json("before", before, "q", q, "feed", following ? "following" : "all"), new App.Callback() {
+            @Override public void done(Net.Res r) { got[1] = r; if (--left[0] == 0) merge.run(); }
+        });
     }
 
     private void load(final int n, final int offset) {

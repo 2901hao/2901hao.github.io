@@ -114,7 +114,10 @@ class MePage extends MainActivity.Page {
 
         if (a.app.isAdmin()) {
             header("管理（仅 admin / root）");
-            row(R.drawable.i_admin_panel_settings, "管理后台", "用户、版主和密码管理", page("forum/#/admin", "管理后台"));
+            row(R.drawable.i_campaign, "小喇叭（广播）", "发布滚动公告，到期自动消失", new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, BulletinActivity.class)); }
+        });
+        row(R.drawable.i_admin_panel_settings, "管理后台", "用户、版主和密码管理", page("forum/#/admin", "管理后台"));
             row(R.drawable.i_history, "登录记录", "全部账号的登录记录和风险提醒", page("forum/#/logins", "登录记录"));
             row(R.drawable.i_flag, "举报处理", "同学提交的举报", page("forum/#/reports", "举报处理"));
         }
@@ -138,10 +141,17 @@ class MePage extends MainActivity.Page {
             @Override public void onClick(View v) { password(); }
         });
 
+        row(R.drawable.i_history, "活动记录", "注册、登录、浏览、关闭的记录", new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, ActivityLogActivity.class)); }
+        });
+
         header("功能");
         row(R.drawable.i_star_o, "我的收藏", null, page("forum/#/marks", "我的收藏"));
         row(R.drawable.i_folder, "网盘", null, page("forum/#/drive", "网盘"));
         row(R.drawable.i_poll, "问卷", null, page("forum/#/surveys", "问卷"));
+        row(R.drawable.i_bookmark_border, "话题管理", null, page("forum/#/topics", "话题"));
+        row(R.drawable.i_mail, "论坛私信", null, page("forum/#/dm", "论坛私信"));
+        row(R.drawable.i_file_download, "软件下载", null, page("software/", "软件下载"));
         row(R.drawable.i_sports_esports, "游戏", null, page("school/", "游戏"));
         row(R.drawable.i_emoji_events, "运动会", null, page("sports/", "运动会"));
         row(R.drawable.i_home, "网站首页", null, page("", "2901班"));

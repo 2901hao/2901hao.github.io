@@ -78,6 +78,8 @@ public class App extends Application {
 
     /** 清掉登录状态，停掉后台提醒，回到登录页 */
     public void signOut(boolean showLogin) {
+        if (loggedIn()) ActivityLog.add("logout", "应用");
+        Bulletins.clear();
         prefs.edit().remove("user").remove("token").remove("since").remove("since_dm").remove("seen").remove("av").apply();
         stopService(new Intent(this, NotifyService.class));
         Notifier.cancelAll(this);

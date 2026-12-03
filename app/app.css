@@ -145,7 +145,7 @@ a.cell:active, button.cell:active { background: var(--press); }
 .comments .likers { color: var(--blue); padding: 2px 0; }
 .comments .c { padding: 2px 0; cursor: pointer; }
 .comments .c b { color: var(--blue); }
-.fab { position: sticky; bottom: 14px; margin: 0 14px 0 auto; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--fab-bg); color: var(--fab-fg); font-size: 28px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.fab { position: fixed; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin: 0; z-index: 20; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--fab-bg); color: var(--fab-fg); font-size: 28px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
 /* 个人资料 */
 .hero { display: flex; gap: 14px; align-items: center; padding: 18px 14px; background: var(--card); }
@@ -213,7 +213,7 @@ html[data-skin="paper"] #bar { border-bottom: 2px solid var(--ink); }
 
 /* ========== 玻璃 ========== */
 html[data-skin="glass"] #app { background: radial-gradient(60% 40% at 0% 0%, rgba(253,186,45,.22), transparent 70%), radial-gradient(60% 40% at 100% 20%, rgba(45,156,219,.2), transparent 70%), radial-gradient(70% 45% at 40% 100%, rgba(255,107,94,.16), transparent 70%), var(--bg); }
-html[data-skin="glass"] #bar, html[data-skin="glass"] #tabs, html[data-skin="glass"] .composer { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html[data-skin="glass"] #bar, html[data-skin="glass"] #tabs, html[data-skin="glass"] .composer { }
 html[data-skin="glass"] #bar h1 { font-family: "ZCOOL KuaiLe", var(--font); font-weight: 400; font-size: 20px; }
 html[data-skin="glass"] .group { margin: 0 10px 12px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 html[data-skin="glass"] .moment { margin: 0 10px 10px; border: 1px solid var(--line); border-radius: 20px; }
@@ -243,3 +243,5 @@ html[data-skin="paper"] .ib.send { border-radius: 2px; }
 .sec { text-transform: none; }
 html[data-skin="material"] .sec, html[data-skin="glass"] .sec { color: var(--blue); font-weight: 700; margin: 12px 20px 6px; font-size: 13px; }
 .bub .mi { width: 16px; height: 16px; margin-right: 4px; }
+
+.cell .mid { min-width: 0; } .cell .mid .soft { overflow-wrap: anywhere; }

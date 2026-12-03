@@ -18,7 +18,7 @@ for n, src in (('chat_bubble_o', 'chat_bubble_outline'), ('people_o', 'people'),
     ICONS[n] = ('outlined', src)
 for n in ('add search more_vert arrow_back send image add_photo_alternate mood edit repeat delete_outline group group_add push_pin notifications_off refresh '
           'local_fire_department settings dns system_update palette dark_mode vpn_key account_circle folder poll sports_esports emoji_events home logout '
-          'admin_panel_settings history flag battery_charging_full visibility schedule tune chevron_right close check check_circle radio_button_unchecked '
+          'login visibility_off campaign admin_panel_settings history flag battery_charging_full visibility schedule tune chevron_right close check check_circle radio_button_unchecked '
           'attach_file file_download open_in_new content_copy person_add reply bookmark_border mode_comment language download_done smartphone block info '
           'mail wifi_tethering expand_more bolt').split():
     ICONS[n] = ('outlined', n)
