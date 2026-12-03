@@ -57,6 +57,7 @@
   function err(r) {
     var b = r.body || {};
     if (r.status === 0) return T('offline');
+    if (r.status === 404 && b.error === 'not found') return T('needBackend');
     return b.error ? b.error + (b.nouser || '') : T('fail');
   }
   function report(r) { if (!good(r) && r.status !== 401) toast(err(r)); return good(r); }

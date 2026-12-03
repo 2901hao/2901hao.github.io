@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "sha256": "899f2fe1b861f7285612e799f8c680fed45ab0ec44539f5780d505eebaa8274f",
-  "notes": "旧的网页私信并入聊天：网页「私信」入口自动跳到聊天；聊天里可举报消息、下载文件附件；我页新增黑名单"
+  "versionCode": 5,
+  "versionName": "1.3.1",
+  "sha256": "32ef937cfb4e1a7679c37ebd9d1f65ae5c175d96be21f6acbaf034ba069ce1be",
+  "notes": "服务器未更新时，发布广播给出明确提示"
 }

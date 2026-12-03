@@ -124,6 +124,7 @@ public class App extends Application {
     public static String error(Net.Res r) {
         if (r.status == 0) return "连不上服务器，请检查网络";
         String e = r.body.optString("error");
+        if (r.status == 404 && e.equals("not found")) return "服务器还没有更新到支持这个功能的版本（需要合并并部署 2901hao/api 的 claude/announcements 分支）";
         return e.length() > 0 ? e + r.body.optString("nouser") : "操作失败（" + r.status + "）";
     }
 
