@@ -297,6 +297,15 @@ public class WebActivity extends BaseActivity {
             });
         }
 
+        /** 网页里点「私信」：交给原生聊天界面（peer 为空就回到聊天列表） */
+        @JavascriptInterface public void openChat(final String peer) {
+            ui(new Runnable() {
+                @Override public void run() {
+                    if (peer.length() == 0) startActivity(new Intent(WebActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                    else openChat(peer);
+                }
+            });
+        }
         @JavascriptInterface public void activity(String kind, String where, String user) {
             if (kind.length() > 0 && kind.length() < 24 && user.equals(App.get().user())) ActivityLog.add(kind, "内置网页 · " + where, user);
         }

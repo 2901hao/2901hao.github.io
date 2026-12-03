@@ -150,7 +150,7 @@ class MePage extends MainActivity.Page {
         row(R.drawable.i_folder, "网盘", null, page("forum/#/drive", "网盘"));
         row(R.drawable.i_poll, "问卷", null, page("forum/#/surveys", "问卷"));
         row(R.drawable.i_bookmark_border, "话题管理", null, page("forum/#/topics", "话题"));
-        row(R.drawable.i_mail, "论坛私信", null, page("forum/#/dm", "论坛私信"));
+        row(R.drawable.i_block, "黑名单", null, page("forum/#/blocks", "黑名单"));
         row(R.drawable.i_file_download, "软件下载", null, page("software/", "软件下载"));
         row(R.drawable.i_sports_esports, "游戏", null, page("school/", "游戏"));
         row(R.drawable.i_emoji_events, "运动会", null, page("sports/", "运动会"));
