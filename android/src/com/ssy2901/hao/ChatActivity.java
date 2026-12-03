@@ -300,7 +300,7 @@ public class ChatActivity extends BaseActivity {
                 } else {
                     TextView file = Ui.link(this, a.optString("name") + (group > 0 ? "" : "（打开下载）"), new View.OnClickListener() {
                         @Override public void onClick(View v) {
-                            if (group == 0) Ui.page(ChatActivity.this, "forum/#/dm/" + Uri.encode(peer) + "?raw", "私信附件");
+                            if (group == 0) Ui.page(ChatActivity.this, "forum/#/dm/" + Uri.encode(peer) , "私信附件");
                         }
                     });
                     Ui.leading(file, R.drawable.i_attach_file, Ui.soft(this), 16);

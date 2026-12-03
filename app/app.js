@@ -800,7 +800,7 @@
       cell('history', T('me.activity'), { sub: T('me.activity.sub'), href: '#/activity' })]));
     kids = kids.concat(section(T('me.sec.features'), [
       cell('star_o', T('me.marks'), { href: '../forum/#/marks' }), cell('folder', T('me.drive'), { href: '../forum/#/drive' }), cell('poll', T('me.surveys'), { href: '../forum/#/surveys' }),
-      cell('bookmark_border', T('me.topics'), { href: '../forum/#/topics' }), cell('block', T('me.blocks'), { href: '../forum/#/blocks' }), cell('explore_o', T('me.music'), { href: '../music/' }), cell('file_download', T('me.software'), { href: '../software/' }),
+      cell('bookmark_border', T('me.topics'), { href: '../forum/#/topics' }), cell('mail', T('me.fdm'), { href: '../forum/#/dm' }), cell('block', T('me.blocks'), { href: '../forum/#/blocks' }), cell('explore_o', T('me.music'), { href: '../music/' }), cell('file_download', T('me.software'), { href: '../software/' }),
       cell('sports_esports', T('me.game'), { href: '../school/' }), cell('emoji_events', T('me.sports'), { href: '../sports/' }), cell('home', T('me.home'), { href: '../' })]));
     kids = kids.concat(section(T('me.sec.look'), [choose('palette', T('me.skin'), skins), choose('dark_mode', T('me.theme'), themes), cell('language', T('me.lang'), { sub: (I18n.LANGS.filter(function (l) { return l.code === I18n.lang; })[0] || {}).name, run: function () { menu(T('me.lang'), I18n.LANGS.map(function (l) { return { label: l.name, run: function () { I18n.setLang(l.code); } }; })); } })]));
     kids = kids.concat(section(T('me.sec.notify'), [
