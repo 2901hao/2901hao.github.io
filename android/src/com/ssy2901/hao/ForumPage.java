@@ -187,7 +187,7 @@ class ForumPage extends MainActivity.Page {
                 });
                 for (Object[] x : rows) {
                     if (x[2] == null) list.addView(new MomentList(a, App.json()).card((JSONObject) x[1], false), Ui.fill());
-                    else Ui.add(list, item((JSONObject) x[1], (Boolean) x[2]));
+                    else list.addView(item((JSONObject) x[1], (Boolean) x[2]), Ui.fill());
                 }
                 if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有帖子和动态"));
                 if (more) {
@@ -216,8 +216,8 @@ class ForumPage extends MainActivity.Page {
                 if (offset == 0) list.removeAllViews();
                 if (!r.ok()) { list.addView(Ui.empty(a, App.error(r))); return; }
                 JSONArray pinned = offset == 0 ? r.body.optJSONArray("pinned") : null, posts = r.body.optJSONArray("posts");
-                for (int i = 0; pinned != null && i < pinned.length(); i++) Ui.add(list, item(pinned.optJSONObject(i), true));
-                for (int i = 0; i < posts.length(); i++) Ui.add(list, item(posts.optJSONObject(i), false));
+                for (int i = 0; pinned != null && i < pinned.length(); i++) list.addView(item(pinned.optJSONObject(i), true), Ui.fill());
+                for (int i = 0; i < posts.length(); i++) list.addView(item(posts.optJSONObject(i), false), Ui.fill());
                 if (list.getChildCount() == 0) list.addView(Ui.empty(a, "还没有帖子"));
                 if (r.body.optBoolean("hasMore")) {
                     final int next = offset + posts.length();
@@ -231,12 +231,40 @@ class ForumPage extends MainActivity.Page {
         });
     }
 
+    /** 帖子卡片：和动态卡片同一个版式（头像｜作者、发布时间、内容、互动数），整张卡点开帖子 */
     private View item(final JSONObject p, boolean pinned) {
-        String sub = p.optString("snippet").replace('\n', ' ') + "\n" + p.optString("author") + " · " + Ui.when(p.optLong("last_at"))
-                + " · 赞 " + p.optInt("like_count") + " · 评论 " + p.optInt("reply_count") + (p.optBoolean("has_poll") ? " · 投票" : "");
-        return Ui.cell(a, Ui.avatar(a, p.optString("author"), p.optString("av"), 40), p.optString("title"), sub,
-                pinned ? Ui.glyph(a, R.drawable.i_push_pin, Ui.blue(a), 18) : null, new View.OnClickListener() {
-                    @Override public void onClick(View v) { a.startActivity(new Intent(a, PostActivity.class).putExtra("id", p.optLong("id"))); }
-                });
+        final String who = p.optString("author");
+        LinearLayout r = Ui.row(a);
+        r.setGravity(Gravity.TOP);
+        Ui.pad(r, 14, 12);
+        View av = Ui.avatar(a, who, p.optString("av"), 42);
+        av.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { a.openUser(who); }
+        });
+        r.addView(av, Ui.margin(a, Ui.size(a, 42, 42), 0, 0, 10, 0));
+        LinearLayout c = Ui.col(a);
+        LinearLayout head = Ui.row(a);
+        TextView name = Ui.title(a, who);
+        name.setTextColor(Ui.blue(a));
+        head.addView(name, Ui.grow());
+        if (pinned) head.addView(Ui.glyph(a, R.drawable.i_push_pin, Ui.blue(a), 18));
+        c.addView(head, Ui.fill());
+        c.addView(Ui.soft(a, Ui.when(p.optLong("created_at", p.optLong("last_at")))));
+        TextView title = Ui.text(a, p.optString("title"), 15, Ui.ink(a));
+        title.setTypeface(Fonts.bold(a));
+        Ui.pad(title, 0, 3);
+        c.addView(title);
+        String snip = p.optString("snippet").replace('\n', ' ');
+        if (snip.length() > 0) c.addView(Ui.soft(a, snip));
+        c.addView(Ui.soft(a, "赞 " + p.optInt("like_count") + " · 评论 " + p.optInt("reply_count") + (p.optBoolean("has_poll") ? " · 投票" : "")));
+        r.addView(c, Ui.grow());
+        final long id = p.optLong("id");
+        r.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new Intent(a, PostActivity.class).putExtra("id", id)); }
+        });
+        LinearLayout outer = Ui.col(a);
+        outer.addView(Ui.card(a, r));
+        Fonts.apply(outer);
+        return outer;
     }
 }

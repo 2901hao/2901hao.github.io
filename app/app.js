@@ -714,11 +714,14 @@
       chips.appendChild(h('a', { class: 'chip', href: '../forum/#/surveys', text: T('me.surveys') }));
       chips.appendChild(h('a', { class: 'chip', href: '../forum/', text: T('f.full') }));
     }
+    /* 帖子卡片：版式和动态一致——头像｜作者、发布时间、内容、互动数 */
     function item(p, pinned) {
-      return h('a', { class: 'cell', href: '../forum/#/p/' + p.id }, [av(p.author, p.av, 40), h('div', { class: 'mid' }, [
-        h('div', {}, [h('span', { class: 'title one', text: p.title })]),
-        h('div', { class: 'soft' }, [(p.snippet || '').replace(/\n/g, ' ')]),
-        h('div', { class: 'soft' }, [p.author + ' · ' + when(p.last_at) + ' · ' + T('f.like') + ' ' + p.like_count + ' · ' + T('f.reply') + ' ' + p.reply_count + (p.has_poll ? ' · ' + T('f.poll') : '')])]), pinned ? ic('push_pin', 18, 'pin') : null]);
+      return h('a', { class: 'moment post', href: '../forum/#/p/' + p.id, style: 'color:inherit;text-decoration:none' }, [av(p.author, p.av, 42), h('div', { class: 'mbody' }, [
+        h('div', { class: 'author', text: p.author }),
+        h('div', { class: 'soft', text: when(p.created_at || p.last_at) }),
+        h('div', { class: 'title', text: p.title, style: 'font-weight:600;margin:2px 0' }),
+        p.snippet ? h('div', { class: 'soft one', text: (p.snippet || '').replace(/\n/g, ' ') }) : null,
+        h('div', { class: 'soft', text: T('f.like') + ' ' + p.like_count + ' · ' + T('f.reply') + ' ' + p.reply_count + (p.has_poll ? ' · ' + T('f.poll') : '') })]), pinned ? ic('push_pin', 18, 'pin') : null]);
     }
     function moreBtn(run) { var b = h('button', { class: 'btn block', type: 'button', text: T('more'), onclick: function () { b.remove(); run(); } }); list.appendChild(b); }
     function loadPosts(offset, n) {
@@ -726,7 +729,7 @@
         if (n !== seq || my !== token) return;
         list.textContent = offset ? list.innerHTML : '';
         if (!good(r)) return list.appendChild(empty('', err(r), function () { load(0); }));
-        var group = h('div', { class: 'group' });
+        var group = h('div', {});
         (offset ? [] : r.body.pinned || []).forEach(function (p) { group.appendChild(item(p, true)); });
         r.body.posts.forEach(function (p) { group.appendChild(item(p, false)); });
         if (!group.firstChild && !offset) return list.appendChild(empty('', T('f.empty')));
@@ -748,7 +751,7 @@
         if (good(mr)) { mr.body.moments.forEach(function (m) { rows.push({ t: m.created_at, m: m }); before = m.id; }); more = more || !!mr.body.hasMore; }
         rows.sort(function (x, y) { return y.t - x.t; });
         if (!rows.length && first) return list.appendChild(empty('', T('f.empty')));
-        rows.forEach(function (x) { list.appendChild(x.m ? momentCard(x.m) : h('div', { class: 'group' }, [item(x.p, !!x.pin)])); });
+        rows.forEach(function (x) { list.appendChild(x.m ? momentCard(x.m) : item(x.p, !!x.pin)); });
         if (more) moreBtn(function () { loadAll(false, ++seq); });
       });
     }
