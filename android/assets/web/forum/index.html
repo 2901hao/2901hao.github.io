@@ -246,7 +246,7 @@
 
 <footer class="site-foot" data-i18n="f.foot">2901 班 · 论坛 · 请文明发言，互相尊重</footer>
 
-<script src="../shared/auth.js?v=20261203b"></script>
+<script src="../shared/auth.js?v=20261204b"></script>
 <script>
 (function () {
   'use strict';
@@ -426,18 +426,12 @@
     if (location.hash === '#/admin' && Auth.isAdmin()) return renderAdmin();
     if (location.hash === '#/logins' && Auth.isAdmin()) return renderLogins();
     if (location.hash === '#/reports' && Auth.isAdmin()) return renderReports();
-    var mdm = /^#\/dm(?:\/([^?]*))?$/.exec(location.hash);   // 私聊已并入「聊天」：旧的私信页只跳转（内部附件下载用 ?raw 绕过）
-    if (mdm) {
-      var peer = mdm[1] || '';
-      if (window.App2901 && App2901.openChat) { App2901.openChat(decodeURIComponent(peer)); history.replaceState(null, '', '#/'); return route(); }
-      return location.replace('../app/#/' + (peer ? 'chat/u/' + peer : 'chats'));
-    }
-    if (location.hash === '#/dm?raw') return renderDmList();
+    if (location.hash === '#/dm') return renderDmList();
     if (location.hash === '#/drive/shared') return renderDriveShared();
     var mdr = /^#\/drive(?:\?f=(\d+))?$/.exec(location.hash);
     if (mdr) return renderDrive(+(mdr[1] || 0));
     if (location.hash === '#/blocks') return renderBlocks();
-    var md = /^#\/dm\/([^\/?]+)\?raw$/.exec(location.hash);
+    var md = /^#\/dm\/([^\/?]+)$/.exec(location.hash);
     if (md) return renderChat(decodeURIComponent(md[1]));
     if (location.hash === '#/surveys') return renderSurveys();
     if (location.hash === '#/s/new') return renderSurveyNew();
