@@ -4,6 +4,7 @@
   // 每条：[简体, 繁體, English]
   var D = {
     'fm.all': ['全部', '全部', 'All'], 'fm.posts': ['帖子', '貼文', 'Threads'], 'fm.moments': ['动态', '動態', 'Moments'], 'fm.new': ['发布', '發佈', 'New'], 'f.search2': ['搜索帖子和动态', '搜尋貼文和動態', 'Search threads and moments'],
+    'me.topics': ['话题管理', '話題管理', 'Topics'], 'me.fdm': ['论坛私信', '論壇私訊', 'Forum messages'], 'me.music': ['音乐', '音樂', 'Music'], 'me.software': ['软件下载', '軟體下載', 'Software'],
     'tab.chats': ['聊天', '聊天', 'Chats'], 'tab.contacts': ['通讯录', '通訊錄', 'Contacts'], 'tab.moments': ['动态', '動態', 'Moments'], 'tab.forum': ['论坛', '論壇', 'Forum'], 'tab.notifs': ['通知', '通知', 'Alerts'], 'tab.me': ['我', '我', 'Me'],
     'app.name': ['2901班', '2901班', 'Class 2901'], 'login.title': ['登录后开始聊天', '登入後開始聊天', 'Log in to start chatting'], 'login.btn': ['登录 / 注册', '登入 / 註冊', 'Log in / Sign up'],
     'loading': ['加载中…', '載入中…', 'Loading…'], 'retry': ['重试', '重試', 'Retry'], 'offline': ['连不上服务器，稍后会自动重试', '連不上伺服器，稍後會自動重試', 'Cannot reach the server. Retrying…'], 'fail': ['操作失败', '操作失敗', 'Something went wrong'],

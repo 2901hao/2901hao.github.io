@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "sha256": "4a680d1e7e2779ad342f6f0a59ab526bcc18d914125a3119a94225f5248f46ce",
-  "notes": ""
+  "versionCode": 3,
+  "versionName": "1.2",
+  "sha256": "cfaebd472ff9a3d08104b455b84f468ce9eead1541ed66b5b74ad23e90919bd5",
+  "notes": "新增：小喇叭滚动广播；动态并入论坛；登录记录卡片（按用户30分钟合并/按时间排序，记录访问区域、网盘）；网页玻璃风格减负；更多功能入口"
 }
