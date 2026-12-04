@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3.3",
-  "sha256": "663b3232fb5479a3e1ee01619c9279632c0c5ff20d49b92603a48919ae760606",
-  "notes": "帖子和动态卡片统一：作者、发布时间、内容、互动数"
+  "versionCode": 8,
+  "versionName": "1.4",
+  "sha256": "1e699fec18a159af620e741e6dedd5d3c31b47d95fb5768f7ba9f783ccd91a7d",
+  "notes": "帖子、动态、聊天里的图片可全屏查看并保存原图到相册"
 }
