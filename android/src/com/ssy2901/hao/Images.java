@@ -1,6 +1,19 @@
 package com.ssy2901.hao;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.media.MediaScannerConnection;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import java.io.OutputStream;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -61,21 +74,93 @@ public final class Images {
             @Override public byte[] bytes() { return App.get().net.download(id, App.get().token()); }
         }, 1280);
         v.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { zoom(v.getContext(), CACHE.get("d:" + id)); }
+            @Override public void onClick(View view) { zoom(v.getContext(), id, CACHE.get("d:" + id)); }
         });
     }
 
-    private static void zoom(Context c, Bitmap b) {
+    /** 全屏看图，右下角「保存」把原图存进相册 */
+    private static void zoom(final Context c, final String id, Bitmap b) {
         if (b == null) return;
         final Dialog d = new Dialog(c, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout box = new FrameLayout(c);
+        box.setBackgroundColor(Color.BLACK);
         ImageView full = new ImageView(c);
         full.setImageBitmap(b);
-        full.setBackgroundColor(Color.BLACK);
+        full.setContentDescription("图片，点一下关闭");
         full.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { d.dismiss(); }
         });
-        d.setContentView(full);
+        box.addView(full, new FrameLayout.LayoutParams(-1, -1));
+        TextView save = Ui.button(c, "保存图片", true, null);
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { save(c, id); }
+        });
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        lp.setMargins(0, 0, Ui.dp(c, 18), Ui.dp(c, 28));
+        box.addView(save, lp);
+        d.setContentView(box);
         d.show();
+    }
+
+    private static String ext(byte[] d) {
+        if (d.length > 3 && (d[0] & 0xFF) == 0x89 && d[1] == 'P') return "png";
+        if (d.length > 3 && d[0] == 'G' && d[1] == 'I' && d[2] == 'F') return "gif";
+        if (d.length > 12 && d[0] == 'R' && d[1] == 'I' && d[8] == 'W' && d[9] == 'E') return "webp";
+        return "jpg";
+    }
+
+    /** 下载原图并存到「图片/2901」。Android 10+ 走媒体库不需要权限，更低版本需要存储权限 */
+    private static void save(final Context c, final String id) {
+        if (Build.VERSION.SDK_INT < 29 && c.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            if (c instanceof Activity) ((Activity) c).requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
+            Ui.toast("请先允许存储权限，然后再点一次保存");
+            return;
+        }
+        Ui.toast("正在保存…");
+        App.get().images.execute(new Runnable() {
+            @Override public void run() {
+                String msg;
+                try {
+                    byte[] data = App.get().net.download(id, App.get().token());
+                    if (data == null || data.length == 0) throw new Exception("下载失败");
+                    String name = "2901_" + System.currentTimeMillis() + "." + ext(data);
+                    String mime = "image/" + (ext(data).equals("jpg") ? "jpeg" : ext(data));
+                    OutputStream out;
+                    Uri item = null;
+                    ContentResolver cr = c.getContentResolver();
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        ContentValues v = new ContentValues();
+                        v.put("_display_name", name);
+                        v.put("mime_type", mime);
+                        v.put("relative_path", "Pictures/2901");
+                        v.put("is_pending", 1);
+                        item = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                        if (item == null) throw new Exception("无法写入相册");
+                        out = cr.openOutputStream(item);
+                    } else {
+                        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "2901");
+                        dir.mkdirs();
+                        File f = new File(dir, name);
+                        out = new FileOutputStream(f);
+                        MediaScannerConnection.scanFile(c, new String[]{f.getPath()}, new String[]{mime}, null);
+                    }
+                    out.write(data);
+                    out.close();
+                    if (item != null) {
+                        ContentValues v = new ContentValues();
+                        v.put("is_pending", 0);
+                        cr.update(item, v, null, null);
+                    }
+                    msg = "已保存到 图片/2901";
+                } catch (Exception e) {
+                    msg = "保存失败：" + e.getMessage();
+                }
+                final String m = msg;
+                App.get().main.post(new Runnable() {
+                    @Override public void run() { Ui.toast(m); }
+                });
+            }
+        });
     }
 
     private interface Source { byte[] bytes(); }
