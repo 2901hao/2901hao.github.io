@@ -5,8 +5,9 @@ name: Windows 版
 on:
   workflow_dispatch:
   push:
-    paths: ['windows/**', '.github/workflows/windows.yml']
+    branches: ['**']
     tags: ['win-v*']
+    paths: ['windows/**', '.github/workflows/windows.yml']
 
 permissions:
   contents: write
