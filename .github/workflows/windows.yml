@@ -1,7 +1,7 @@
 name: Windows 版
 
 # 在 GitHub 的 Actions 页点「Run workflow」即可生成；改了 windows/ 目录也会自动生成。
-# 生成的 zip 在这次运行页面底部的 Artifacts 里下载；推一个形如 win-v1.0.0 的标签还会自动发布到 Releases。
+# 生成的 zip 在这次运行页面底部的 Artifacts 里下载；在 main 上运行时还会自动发布到 Releases。
 on:
   workflow_dispatch:
   push:
@@ -22,6 +22,20 @@ jobs:
           dotnet-version: '8.0.x'
       - name: 编译
         run: dotnet publish windows/2901.csproj -c Release -o out
+      # 代码签名：在仓库 Settings → Secrets 里加 WINDOWS_CERT_PFX_BASE64（.pfx 文件的 base64）和 WINDOWS_CERT_PASSWORD 后自动签名；没加就跳过
+      - name: 代码签名
+        shell: pwsh
+        env:
+          PFX: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:PFX) { Write-Host '没有配置签名证书，跳过签名'; exit 0 }
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          [IO.File]::WriteAllBytes('cert.pfx', [Convert]::FromBase64String($env:PFX))
+          & $tool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "2901班" (Get-ChildItem out\*.exe, out\WebView2Loader.dll)
+          if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+          & $tool.FullName verify /pa out\2901班.exe
+          Remove-Item cert.pfx
       - name: 打包
         shell: pwsh
         run: |
@@ -31,8 +45,13 @@ jobs:
         with:
           name: 2901-windows
           path: 2901-windows.zip
+      # main 分支上的推送、手动运行（在 main 上）或推 win-v* 标签时，自动发布到 Releases（下载页的链接指向最新的一个）
       - name: 发布到 Releases
-        if: startsWith(github.ref, 'refs/tags/win-v')
+        if: startsWith(github.ref, 'refs/tags/win-v') || github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/win-v') && github.ref_name || format('win-v1.0.{0}', github.run_number) }}
+          name: 2901班 Windows 版
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: 2901-windows.zip

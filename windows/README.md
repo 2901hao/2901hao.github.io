@@ -9,3 +9,5 @@
 ## 生成
 GitHub → Actions → 「Windows 版」→ Run workflow，完成后在运行页面底部 Artifacts 下载 `2901-windows.zip`，解压后双击 `2901班.exe`。
 本地生成（Windows，装了 .NET SDK）：`dotnet publish windows/2901.csproj -c Release -o out`
+
+在 main 分支上生成时会自动发布到 Releases，安装页的「下载 Windows 版」按钮指向最新一个。

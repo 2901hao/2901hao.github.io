@@ -2,6 +2,15 @@
    在 <head> 里最先引入，避免刷新时闪一下；然后 Theme.mount(元素) 放一个切换按钮。 */
 (function () {
   'use strict';
+  /* 在 2901班 自己的 App 里（Android 版 / Windows 版）：给 <html> 打上标记，页面里「安装到手机」「下载 Windows 版」这类入口就会被隐藏 */
+  try {
+    var ua = navigator.userAgent || '', cls = document.documentElement.classList;
+    if (window.App2901) { cls.add('in-app'); cls.add('in-android'); }
+    if (/2901Windows/.test(ua)) { cls.add('in-app'); cls.add('in-win'); }
+    var st = document.createElement('style');
+    st.textContent = '.in-app .hide-in-app,.in-win .os-win,.in-android .os-android{display:none!important}';
+    document.head.appendChild(st);
+  } catch (e) { }
   var ORDER = ['auto', 'light', 'dark'];
   var FALLBACK = { auto: '自动', light: '亮色', dark: '暗色' };
   function label(t) { return window.I18n ? I18n.t('th.' + t) : FALLBACK[t]; }
