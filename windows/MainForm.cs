@@ -57,6 +57,7 @@ namespace Ssy2901
             }
             var c = web.CoreWebView2;
             c.Settings.AreDevToolsEnabled = false;
+            c.Settings.UserAgent = c.Settings.UserAgent + " 2901Windows/1.0";   // 网页据此隐藏「下载 Windows 版」「安装到手机」这类入口
             c.Settings.IsStatusBarEnabled = false;
             c.Settings.IsZoomControlEnabled = true;
             c.DocumentTitleChanged += (s, e) =>

@@ -809,7 +809,7 @@
     kids = kids.concat(section(T('me.sec.notify'), [
       cell('notifications_o', T('me.notify'), { sub: T('me.notify.' + nstate) + ' · ' + T('me.notify.hint'), run: function () { if (nstate === 'off') Notification.requestPermission().then(function () { route(); }); } })]));
     kids = kids.concat(section(T('me.sec.app'), [
-      cell('dns', T('me.server'), { sub: server, href: '../#ping' }), cell('smartphone', T('me.install'), { href: '../install/' })]));
+      cell('dns', T('me.server'), { sub: server, href: '../#ping' }), document.documentElement.classList.contains('in-app') ? null : cell('smartphone', T('me.install'), { href: '../install/' })]));
     kids.push(h('button', { class: 'btn block', type: 'button', style: 'color:var(--danger)', text: T('me.logout'), onclick: function () { confirm2(T('me.logout'), me, Auth.logout); } }));
     page(kids);
     f('profile', { name: me }).then(function (r) {

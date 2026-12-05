@@ -22,6 +22,20 @@ jobs:
           dotnet-version: '8.0.x'
       - name: 编译
         run: dotnet publish windows/2901.csproj -c Release -o out
+      # 代码签名：在仓库 Settings → Secrets 里加 WINDOWS_CERT_PFX_BASE64（.pfx 文件的 base64）和 WINDOWS_CERT_PASSWORD 后自动签名；没加就跳过
+      - name: 代码签名
+        shell: pwsh
+        env:
+          PFX: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:PFX) { Write-Host '没有配置签名证书，跳过签名'; exit 0 }
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          [IO.File]::WriteAllBytes('cert.pfx', [Convert]::FromBase64String($env:PFX))
+          & $tool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "2901班" (Get-ChildItem out\*.exe, out\WebView2Loader.dll)
+          if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+          & $tool.FullName verify /pa out\2901班.exe
+          Remove-Item cert.pfx
       - name: 打包
         shell: pwsh
         run: |

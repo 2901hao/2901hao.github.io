@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../app/icons/icon-180.png?v=2">
 <title>安装 2901班 App</title>
 <meta name="theme-color" content="#F3F6FC" data-skin-tint>
-<script src="../shared/theme.js?v=20261124a"></script>
+<script src="../shared/theme.js?v=20261205a"></script>
 <script src="../shared/skin.js?v=20261129b"></script>
 <link rel="stylesheet" href="../app/app.css?v=20261129b">
 <style>
@@ -46,7 +46,7 @@
       不想装描述文件也可以：Safari 打开 <a href="../app/">网页版</a> → 分享 → 添加到主屏幕。</p>
   </section>
 
-  <section id="android">
+  <section id="android" class="os-android">
     <h2>安卓手机</h2>
     <ol>
       <li>点下面的按钮下载 APK。</li>
@@ -55,6 +55,16 @@
     </ol>
     <a class="btn primary" href="../download/2901.apk" download>下载安卓 APK</a>
     <p class="soft">支持 Android 7.0 及以上。包名 com.ssy2901.hao。<span id="ver"></span></p>
+  </section>
+
+  <section id="windows" class="os-win">
+    <h2>Windows 电脑</h2>
+    <ol>
+      <li>点下面的按钮下载 zip，解压到任意文件夹。</li>
+      <li>双击 <b>2901班.exe</b>。第一次打开时 Windows 可能提示“已保护你的电脑”（程序暂时没有代码签名）：点「更多信息」→「仍要运行」。</li>
+    </ol>
+    <a class="btn primary" href="https://github.com/2901hao/2901hao.github.io/releases/latest/download/2901-windows.zip">下载 Windows 版</a>
+    <p class="soft">需要 Windows 10 / 11。窗口里就是网页版，更新网页后不用重新安装。登录状态保存在 %LOCALAPPDATA%\2901班\。</p>
   </section>
 
   <section>
