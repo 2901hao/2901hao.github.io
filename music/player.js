@@ -11,11 +11,17 @@
    · 注意：字幕和 MIDI 需要通过 http(s) 访问（GitHub Pages / 任意服务器 / 本地运行 python -m http.server）
            直接双击打开 file:// 时，音视频仍可播放，但浏览器会禁止读取 MIDI 与字幕文件
    ================================================================ */
+/* 台语歌曲放在单独的仓库 2901hao/Taigi，播放时直接从那里读取，不占用本站空间 */
+const TAIGI = "https://raw.githubusercontent.com/2901hao/Taigi/main/";
 const PLAYLIST = [
   "Erika.mid",
   "Runaway Baby.webm",
 { src: "Peppa-Ja.mp4", sub: "Ja-CN.srt", title: "小猪佩奇-日语-简中" },
-{ src: "Peppa-Ja.mp4", sub: "Ja-TW.srt", title: "小猪佩奇-日语-繁中" }
+{ src: "Peppa-Ja.mp4", sub: "Ja-TW.srt", title: "小猪佩奇-日语-繁中" },
+  { src: TAIGI + "%E5%8A%89%E5%BE%B7%E8%8F%AF%20-%20%E4%B8%96%E7%95%8C%E7%AC%AC%E4%B8%80%E7%AD%89.mp4", title: "世界第一等", artist: "劉德華" },
+  { src: TAIGI + "%E8%8C%84%E5%AD%90%E8%9B%8B%20-%20%E6%B5%AA%E5%AD%90%E5%9B%9E%E9%A0%AD.mp4", title: "浪子回頭", artist: "茄子蛋" },
+  { src: TAIGI + "%E8%91%89%E5%95%9F%E7%94%B0%20-%20%E6%84%9B%E6%8B%BC%E6%89%8D%E6%9C%83%E8%B4%8F.mp4", title: "愛拼才會贏", artist: "葉啟田" },
+  { src: TAIGI + "%E8%91%89%E5%95%9F%E7%94%B0%20-%20%E6%B5%AA%E5%AD%90%E7%9A%84%E5%BF%83%E6%83%85.mp4", title: "浪子的心情", artist: "葉啟田" }
   // "新歌.mp3",
   // { src: "电影.mp4", sub: "电影.srt", title: "自定义标题" },
 ];
