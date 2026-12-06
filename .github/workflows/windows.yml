@@ -1,7 +1,7 @@
 name: Windows 版
 
-# 在 GitHub 的 Actions 页点「Run workflow」即可生成；改了 windows/ 目录也会自动生成。
-# 生成的 zip 在这次运行页面底部的 Artifacts 里下载；在 main 上运行时还会自动发布到 Releases。
+# 生成：绿色版 zip + 安装器 2901-Setup.exe。
+# 在 Actions 页点「Run workflow」，或改了 windows/ 目录推送，就会自动生成；在 main 上生成时还会发布到 Releases（安装页的下载按钮指向最新的一个）。
 on:
   workflow_dispatch:
   push:
@@ -17,13 +17,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+
+      - name: 版本号
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/win-v*') { $v = $env:GITHUB_REF_NAME.Substring(5) } else { $v = "1.0.$env:GITHUB_RUN_NUMBER" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "版本 $v"
+
       - name: 编译
-        run: dotnet publish windows/2901.csproj -c Release -o out
+        run: dotnet publish windows/2901.csproj -c Release -o out -p:Version=${{ steps.ver.outputs.version }}
+
       # 代码签名：在仓库 Settings → Secrets 里加 WINDOWS_CERT_PFX_BASE64（.pfx 文件的 base64）和 WINDOWS_CERT_PASSWORD 后自动签名；没加就跳过
-      - name: 代码签名
+      - name: 签名程序
         shell: pwsh
         env:
           PFX: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
@@ -32,26 +43,61 @@ jobs:
           if (-not $env:PFX) { Write-Host '没有配置签名证书，跳过签名'; exit 0 }
           $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
           [IO.File]::WriteAllBytes('cert.pfx', [Convert]::FromBase64String($env:PFX))
-          & $tool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "2901班" (Get-ChildItem out\*.exe, out\WebView2Loader.dll)
+          & $tool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "2901班" (Get-ChildItem out\*.exe)
           if ($LASTEXITCODE -ne 0) { throw '签名失败' }
-          & $tool.FullName verify /pa out\2901班.exe
-          Remove-Item cert.pfx
-      - name: 打包
+
+      - name: 准备安装器材料（中文界面文件、WebView2 运行时安装程序）
         shell: pwsh
         run: |
-          Get-ChildItem out | Select-Object Name, Length
-          Compress-Archive -Path out\* -DestinationPath 2901-windows.zip
+          # 中文界面文件：Inno Setup 的非官方翻译，找不到就退回英文界面
+          git clone --depth 1 https://github.com/jrsoftware/issrc.git issrc
+          $isl = Get-ChildItem issrc -Recurse -Filter ChineseSimplified.isl | Select-Object -First 1
+          if ($isl) { Copy-Item $isl.FullName windows\ChineseSimplified.isl; Write-Host "中文界面：$($isl.FullName)" } else { Write-Host '没找到 ChineseSimplified.isl，安装器用英文界面' }
+          # WebView2 运行时的官方安装引导程序（电脑上没有 WebView2 时由安装器静默安装）
+          try { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile windows\MicrosoftEdgeWebview2Setup.exe -UseBasicParsing; Write-Host "WebView2 引导程序 $((Get-Item windows\MicrosoftEdgeWebview2Setup.exe).Length) 字节" }
+          catch { Write-Host "下载 WebView2 引导程序失败：$_；安装器将不包含它" }
+
+      - name: 编译安装器
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) { $p = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'; if (-not (Test-Path $p)) { choco install innosetup -y --no-progress | Out-Null }; $iscc = $p } else { $iscc = $iscc.Source }
+          & $iscc /DAppVersion=${{ steps.ver.outputs.version }} /DSourceDir=..\out windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw '安装器编译失败' }
+          Get-ChildItem installer-out | Select-Object Name, Length
+
+      - name: 签名安装器
+        shell: pwsh
+        env:
+          PFX: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:PFX) { Write-Host '没有配置签名证书，跳过签名'; exit 0 }
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          & $tool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "2901班 安装程序" installer-out\2901-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+          Remove-Item cert.pfx
+
+      - name: 打包绿色版
+        shell: pwsh
+        run: Compress-Archive -Path out\* -DestinationPath 2901-windows.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: 2901-windows
-          path: 2901-windows.zip
-      # main 分支上的推送、手动运行（在 main 上）或推 win-v* 标签时，自动发布到 Releases（下载页的链接指向最新的一个）
+          path: |
+            installer-out/2901-Setup.exe
+            2901-windows.zip
+
+      # main 分支上的推送、手动运行（在 main 上）或推 win-v* 标签时，发布到 Releases
       - name: 发布到 Releases
         if: startsWith(github.ref, 'refs/tags/win-v') || github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/win-v') && github.ref_name || format('win-v1.0.{0}', github.run_number) }}
-          name: 2901班 Windows 版
+          tag_name: win-v${{ steps.ver.outputs.version }}
+          name: 2901班 Windows 版 ${{ steps.ver.outputs.version }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          files: 2901-windows.zip
+          files: |
+            installer-out/2901-Setup.exe
+            2901-windows.zip

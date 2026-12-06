@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
     <LangVersion>10.0</LangVersion>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>2901班</AssemblyName>
@@ -11,6 +13,9 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>1.0.0</Version>
+    <FileVersion>$(Version)</FileVersion>
+    <Company>2901班</Company>
+    <Product>2901班</Product>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
   </PropertyGroup>
