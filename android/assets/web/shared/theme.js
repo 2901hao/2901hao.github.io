@@ -2,7 +2,7 @@
    在 <head> 里最先引入，避免刷新时闪一下；然后 Theme.mount(元素) 放一个切换按钮。 */
 (function () {
   'use strict';
-  /* 在 2901班 自己的 App 里（Android 版 / Windows 版）：给 <html> 打上标记，页面里「安装到手机」「下载 Windows 版」这类入口就会被隐藏 */
+  /* 在 2901班 自己的 App 里（Android 版 / Windows 版）：给 <html> 打上标记，页面里「安装」「下载 Windows 版」这类入口就会被隐藏 */
   try {
     var ua = navigator.userAgent || '', cls = document.documentElement.classList;
     if (window.App2901) { cls.add('in-app'); cls.add('in-android'); }
