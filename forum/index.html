@@ -246,7 +246,7 @@
 
 <footer class="site-foot" data-i18n="f.foot">2901 班 · 论坛 · 请文明发言，互相尊重</footer>
 
-<script src="../shared/auth.js?v=20261205a"></script>
+<script src="../shared/auth.js?v=20261231a"></script>
 <script>
 (function () {
   'use strict';
@@ -1984,12 +1984,29 @@
     if (keep) { blobCache[id] = pr; pr.catch(function () { delete blobCache[id]; }); }
     return pr;
   }
+  // 边下边读，回报百分比；总大小用文件记录里的 size，没有再看 Content-Length
+  function readWithProgress(r, size, onPct) {
+    var total = size || +r.headers.get('content-length') || 0;
+    if (!total || !r.body || !r.body.getReader) return r.blob();
+    var reader = r.body.getReader(), parts = [], got = 0;
+    return reader.read().then(function step(x) {
+      if (x.done) return new Blob(parts, { type: r.headers.get('content-type') || '' });
+      parts.push(x.value); got += x.value.length;
+      onPct(Math.min(100, Math.floor(got * 100 / total)));
+      return reader.read().then(step);
+    });
+  }
   function downloadAtt(a, btn) {
-    if (btn) btn.disabled = true;
-    getBlob(a.id, false).then(function (b) {
-      var u = URL.createObjectURL(b), l = h('a', { href: u, download: a.name }); document.body.appendChild(l); l.click(); l.remove();
-      setTimeout(function () { URL.revokeObjectURL(u); }, 20000);
-    }).catch(function () { Auth.toast(t('err.drive_gone')); }).then(function () { if (btn) btn.disabled = false; });
+    // 附件行只改大小那一格，普通「下载」按钮改按钮文字
+    var label = btn && (btn.querySelector('.meta') || btn), old = label && label.textContent;
+    function show(n) { if (label) label.textContent = n + '%'; }
+    if (btn) { btn.disabled = true; show(0); }
+    ApiBase.fetch('/api/forum/drive_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: Auth.token(), id: a.id }) })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return readWithProgress(r, a.size, show); })
+      .then(function (b) {
+        var u = URL.createObjectURL(b), l = h('a', { href: u, download: a.name }); document.body.appendChild(l); l.click(); l.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 20000);
+      }).catch(function () { Auth.toast(t('err.drive_gone')); }).then(function () { if (btn) { btn.disabled = false; label.textContent = old; } });
   }
   function openViewer(src) {
     var ov = h('div', { class: 'imgview', role: 'dialog', 'aria-label': t('at.viewer') }, [h('img', { src: src, alt: '' }), h('button', { class: 'btn', type: 'button', text: t('at.close') })]);

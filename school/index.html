@@ -10,6 +10,7 @@
 <script src="../shared/apibase.js?v=20261111a"></script>
 <script src="../shared/i18n.js?v=20261129a"></script>
 <script src="../shared/skin.js?v=20261129b"></script>
+<script src="../shared/auth.js?v=20261231a"></script>
 <link rel="stylesheet" href="../shared/skins.css?v=20261129b">
 <style>
 :root{--bg:#0e161b;--bg2:#1a2b34;--panel:#16222a;--panel2:#1d2d37;--line:#2c4250;--brass:#d2a94b;--ember:#ff5a36;--ice:#e4f3f6;--mute:#8aa3b0;
@@ -201,6 +202,7 @@ html[data-lang="en"] .gbtn,html[data-lang="de"] .gbtn,html[data-lang="ru"] .gbtn
         <button class="gbtn sm hot" onclick="go('login')" data-i18n="auth.login">登录</button>
       </div>
       <p id="msg"></p>
+      <button class="gbtn sm" id="mForgot">忘记密码？</button>
     </div>
     <a class="gbtn sm" href="../" data-i18n="back.plain">返回首页</a>
   </section>
@@ -226,6 +228,7 @@ html[data-lang="en"] .gbtn,html[data-lang="de"] .gbtn,html[data-lang="ru"] .gbtn
         <button class="gbtn sm" id="mClear" data-i18n="g.clear">清空进度</button>
       </div>
       <div class="row">
+        <button class="gbtn sm" id="mPassword" data-i18n="auth.m.password">修改密码</button>
         <button class="gbtn sm" id="mLogout" data-i18n="g.logout">退出登录</button>
         <button class="gbtn sm danger" id="mDelete" data-i18n="g.delete">注销账户</button>
       </div>
@@ -967,6 +970,10 @@ $('mMode').onclick=()=>setMode(mode==='elim'?'endless':'elim');
 $('mSound').onclick=()=>setSound(!soundOn);
 $('mTheme').onclick=cycleTheme;
 $('mClear').onclick=clearProgress;
+const forgotText=()=>{$('mForgot').textContent=/^(zh|yue|nan)/i.test(I18n.lang||'zh')?'忘记密码？':'Forgot password?';};
+forgotText();I18n.onChange(forgotText);
+$('mPassword').onclick=()=>Auth.openPassword();
+$('mForgot').onclick=()=>Auth.openReset($('u').value.trim(),()=>{});
 $('mDelete').onclick=deleteAccount;
 $('mLogout').onclick=()=>{
   const t=getToken();

@@ -126,6 +126,7 @@
     '.ax-dlg input:focus{outline:2px solid var(--color-sky,#2D9CDB);outline-offset:1px}',
     '.ax-msg{min-height:20px;margin:0 0 8px;font-size:13px;color:var(--danger,#D9402F)}',
     '.ax-msg.ok{color:var(--color-grass,#3FB27F)}',
+    '.ax-link{display:block;margin:-2px 0 6px auto;padding:0;border:0;background:none;font:13px "Noto Sans SC",sans-serif;color:var(--color-sky,#2D9CDB);cursor:pointer}',
     '.ax-row{display:flex;gap:10px}',
     '.ax-row button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--color-line,#F0E6D2);background:var(--color-card,#fff);color:var(--color-ink,#1B2A4A);font:700 15px "Noto Sans SC",sans-serif;cursor:pointer}',
     '.ax-row button.go{background:var(--color-sky,#2D9CDB);border-color:var(--color-sky,#2D9CDB);color:#fff}',
@@ -162,6 +163,7 @@
     var msg = h('div', { class: 'ax-msg' });
     var cancel = h('button', { type: 'button', text: T('auth.cancel') });
     var go = h('button', { type: 'button', class: 'go' });
+    var forgot = h('button', { type: 'button', class: 'ax-link', text: R('forgot') });
     var busy = false;
 
     function setMode(m) {
@@ -172,6 +174,7 @@
       sub.textContent = m === 'login' ? T('auth.subLogin', { game: T('g.title') }) : T('auth.subReg');
       go.textContent = m === 'login' ? T('auth.login') : T('auth.goReg');
       p2.style.display = m === 'register' ? '' : 'none';
+      forgot.style.display = m === 'login' ? '' : 'none';
       p.setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
       msg.textContent = ''; msg.className = 'ax-msg';
     }
@@ -191,7 +194,15 @@
         : Auth.login(name, pw);
       job.then(function (d) {
         busy = false; go.disabled = false;
-        if (d && d.ok) { say(T('auth.welcome', { n: d.username }), true); setTimeout(function () { closeMask(mask); if (opts.onDone) opts.onDone(); }, 300); }
+        if (d && d.ok) {
+          say(T('auth.welcome', { n: d.username }), true);
+          var done = function () { closeMask(mask); if (opts.onDone) opts.onDone(); };
+          if (mode !== 'register' || HIDDEN.indexOf(d.username.toLowerCase()) >= 0) return setTimeout(done, 300);
+          // 新注册：生成恢复码，用户确认保存后再继续；生成失败不影响登录
+          Auth.api('/api/recovery_code', { password: pw }).then(function (res) {
+            if (res.body && res.body.recoveryCode) { closeMask(mask); Auth.showCode(res.body.recoveryCode, done); } else done();
+          }, done);
+        }
         else say((d && d.error) || T('auth.fail'));
       }).catch(function () { busy = false; go.disabled = false; say(T('auth.offline')); });
     }
@@ -203,8 +214,9 @@
     mask.addEventListener('mousedown', function (e) { if (e.target === mask) closeMask(mask); });
     mask.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMask(mask); });
 
+    forgot.onclick = function () { closeMask(mask); Auth.openReset(u.value.trim()); };
     mask.appendChild(h('div', { class: 'ax-dlg' }, [
-      title, sub, h('div', { class: 'ax-tabs' }, [tLogin, tReg]), u, p, p2, msg,
+      title, sub, h('div', { class: 'ax-tabs' }, [tLogin, tReg]), u, p, p2, forgot, msg,
       h('div', { class: 'ax-row' }, [cancel, go])
     ]));
     setMode(mode);
@@ -226,6 +238,75 @@
       mask.appendChild(h('div', { class: 'ax-dlg' }, [h('h3', { text: title }), h('p', { text: text }), h('div', { class: 'ax-row' }, [no, yes])]));
       document.body.appendChild(mask);
       no.focus();
+    });
+  };
+
+/* ---------- 恢复码 / 忘记密码 ---------- */
+  var RS = {
+    zh: { forgot: '忘记密码？', title: '重置密码', menu: '恢复码', code: '恢复码', need: '请填写完整', ok: '重置', hint: '输入注册时保存的恢复码。没有恢复码请联系管理员。',
+      saved: '请保存恢复码', savedHint: '忘记密码时要用它，只显示这一次。之前的恢复码已作废。', done: '我已保存', gen: '生成', genHint: '输入当前密码，生成新的恢复码。旧的恢复码会作废。' },
+    en: { forgot: 'Forgot password?', title: 'Reset password', menu: 'Recovery code', code: 'Recovery code', need: 'Please fill in all fields', ok: 'Reset', hint: 'Enter the recovery code you saved. No code? Contact an admin.',
+      saved: 'Save your recovery code', savedHint: 'You need it if you forget your password. It is shown only once; older codes no longer work.', done: 'I saved it', gen: 'Generate', genHint: 'Enter your current password to get a new code. The old one stops working.' }
+  };
+  function R(k) { var l = (window.I18n && I18n.lang) || 'zh'; return (/^(zh|yue|nan)/i.test(l) ? RS.zh : RS.en)[k]; }
+
+  // 通用小表单：fields 为输入框，submit(say, close) 处理提交
+  function formBox(titleText, hintText, fields, okText, submit) {
+    var mask = h('div', { class: 'ax-mask', role: 'dialog', 'aria-modal': 'true' });
+    var msg = h('div', { class: 'ax-msg' });
+    var cancel = h('button', { type: 'button', text: T('auth.cancel') });
+    var go = h('button', { type: 'button', class: 'go', text: okText });
+    function say(t, ok) { msg.textContent = t; msg.className = 'ax-msg' + (ok ? ' ok' : ''); }
+    function run() {
+      if (go.disabled) return;
+      if (fields.some(function (f) { return !f.value; })) return say(R('need'));
+      var job = submit(say, function () { closeMask(mask); });
+      if (!job) return;
+      go.disabled = true; say(T('auth.wait'), true);
+      job.then(function () { go.disabled = false; }, function () { go.disabled = false; say(T('auth.offline')); });
+    }
+    cancel.onclick = function () { closeMask(mask); }; go.onclick = run;
+    fields.forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } }); });
+    mask.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMask(mask); });
+    mask.appendChild(h('div', { class: 'ax-dlg' }, [h('h3', { text: titleText }), h('p', { text: hintText })].concat(fields, [msg, h('div', { class: 'ax-row' }, [cancel, go])])));
+    document.body.appendChild(mask); fields[0].focus();
+  }
+
+  Auth.showCode = function (code, onClose) {
+    var mask = h('div', { class: 'ax-mask', role: 'alertdialog', 'aria-modal': 'true' });
+    var box = h('input', { type: 'text', readonly: 'readonly', value: code, onclick: function () { box.select(); } });
+    var ok = h('button', { type: 'button', class: 'go', text: R('done'), onclick: function () { closeMask(mask); if (onClose) onClose(); } });
+    mask.appendChild(h('div', { class: 'ax-dlg' }, [h('h3', { text: R('saved') }), h('p', { text: R('savedHint') }), box, h('div', { class: 'ax-row' }, [ok])]));
+    document.body.appendChild(mask); box.select();
+  };
+
+  Auth.openReset = function (name, onDone) {
+    var u = h('input', { type: 'text', placeholder: T('auth.username'), autocomplete: 'username', maxlength: '32', value: name || '' });
+    var c = h('input', { type: 'text', placeholder: R('code'), autocomplete: 'off' });
+    var n1 = h('input', { type: 'password', placeholder: T('auth.pd.new'), autocomplete: 'new-password' });
+    var n2 = h('input', { type: 'password', placeholder: T('auth.pd.new2'), autocomplete: 'new-password' });
+    formBox(R('title'), R('hint'), [u, c, n1, n2], R('ok'), function (say, close) {
+      var pe = Auth.pwError(u.value, n1.value);
+      if (pe) return say(pe);
+      if (n1.value !== n2.value) return say(T('auth.pd.mismatch'));
+      return apiFetch('/api/reset_password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u.value.trim(), code: c.value, new: n1.value })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) return say(d.error || T('auth.fail'));
+        Auth.clear(); close();
+        Auth.showCode(d.recoveryCode, onDone || function () { Auth.openLogin(); });
+      });
+    });
+  };
+
+  Auth.openRecovery = function () {
+    var p = h('input', { type: 'password', placeholder: T('auth.pd.cur'), autocomplete: 'current-password' });
+    formBox(R('menu'), R('genHint'), [p], R('gen'), function (say, close) {
+      return Auth.api('/api/recovery_code', { password: p.value }).then(function (res) {
+        if (res.body && res.body.recoveryCode) { close(); Auth.showCode(res.body.recoveryCode); }
+        else if (res.status !== 401) say((res.body && res.body.error) || T('auth.fail'));
+      });
     });
   };
 
@@ -413,6 +494,7 @@
       menu.appendChild(h('button', { type: 'button', text: T('auth.m.avatar'), onclick: function () { menu.classList.remove('open'); Auth.openAvatar(); } }));
       if (!Auth.isAdmin()) menu.appendChild(h('button', { type: 'button', text: T('auth.m.rename'), onclick: function () { menu.classList.remove('open'); Auth.openRename(); } }));
       menu.appendChild(h('button', { type: 'button', text: T('auth.m.password'), onclick: function () { menu.classList.remove('open'); Auth.openPassword(); } }));
+      if (!Auth.isAdmin()) menu.appendChild(h('button', { type: 'button', text: R('menu'), onclick: function () { menu.classList.remove('open'); Auth.openRecovery(); } }));
       menu.appendChild(h('button', { type: 'button', text: T('auth.m.logout'), onclick: function () { menu.classList.remove('open'); doLogout(); } }));
       if (!Auth.isAdmin()) menu.appendChild(h('button', { type: 'button', class: 'warn', text: T('auth.m.delete'), onclick: function () { menu.classList.remove('open'); doDelete(); } }));
       chip.onclick = function (e) { e.stopPropagation(); menu.classList.toggle('open'); };
