@@ -2027,10 +2027,33 @@
     b.onclick = function () { downloadAtt(a, b); };
     return b;
   }
+  // 以「文件」方式上传的图片、音频：按扩展名识别后直接显示 / 播放（不认 svg）
+  var IMG_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
+  var AUD_EXT = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' };
+  function ext(a) { return String(a.name || '').split('.').pop().toLowerCase(); }
+  function isImg(a) { return a.kind === 'img' || (!!IMG_EXT[ext(a)] && (a.size || 0) <= 10 * 1024 * 1024); }
+  // 音频点了才加载，避免打开帖子就耗流量
+  function audioRow(a) {
+    var row = fileRow(a);
+    var play = h('button', { class: 'btn', type: 'button', text: '▶ ' + a.name });
+    var wrap = h('div', {}, [play, row]);
+    play.onclick = function () {
+      play.disabled = true;
+      ApiBase.fetch('/api/forum/drive_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: Auth.token(), id: a.id }) })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return readWithProgress(r, a.size, function (n) { play.textContent = n + '%'; }); })
+        .then(function (b) {
+          var au = h('audio', { controls: 'controls', style: 'width:100%' });
+          au.src = URL.createObjectURL(new Blob([b], { type: AUD_EXT[ext(a)] }));
+          wrap.replaceChild(au, play);
+          var p = au.play(); if (p && p.catch) p.catch(function () {});
+        }).catch(function () { play.disabled = false; play.textContent = '▶ ' + a.name; Auth.toast(t('err.drive_gone')); });
+    };
+    return wrap;
+  }
   function attBox(atts) {
     if (!atts || !atts.length) return null;
-    var imgs = atts.filter(function (a) { return a.kind === 'img'; }), files = atts.filter(function (a) { return a.kind !== 'img'; });
-    return h('div', { class: 'atts' }, [imgs.length ? h('div', { class: 'attimgs' }, imgs.map(imgThumb)) : null].concat(files.map(fileRow)));
+    var imgs = atts.filter(isImg), files = atts.filter(function (a) { return a.kind !== 'img'; });
+    return h('div', { class: 'atts' }, [imgs.length ? h('div', { class: 'attimgs' }, imgs.map(imgThumb)) : null].concat(files.map(function (a) { return AUD_EXT[ext(a)] ? audioRow(a) : fileRow(a); })));
   }
   /* 通用弹窗：mode 'files' 多选网盘文件；mode 'folder' 选一个文件夹 */
   function driveModal(o) {
